@@ -1,51 +1,53 @@
 // Feature 5: Context Time Machine — Full Session Reconstruction
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, FileText, GitBranch, Terminal, Image, Clock, ChevronRight } from 'lucide-react';
-import { useQuoteStore } from '../stores';
-import type { Quote, Session } from '../types';
+import { useEffect, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { X, FileText, GitBranch, Terminal, Image, Clock, ChevronRight } from 'lucide-react'
+import { useQuoteStore } from '../stores'
+import type { Quote, Session } from '../types'
 
 interface TimeMachineModalProps {
-  quote: Quote;
-  isOpen: boolean;
-  onClose: () => void;
+  quote: Quote
+  isOpen: boolean
+  onClose: () => void
 }
 
-type Tab = 'transcript' | 'files' | 'git' | 'screenshot';
+type Tab = 'transcript' | 'files' | 'git' | 'screenshot'
 
 export function TimeMachineModal({ quote, isOpen, onClose }: TimeMachineModalProps) {
-  const [activeTab, setActiveTab] = useState<Tab>('transcript');
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(false);
-  const { loadSession } = useQuoteStore();
-  
+  const [activeTab, setActiveTab] = useState<Tab>('transcript')
+  const [session, setSession] = useState<Session | null>(null)
+  const [failed, setFailed] = useState(false)
+  const { loadSession } = useQuoteStore()
+  // Derived so no state is written synchronously inside the effect.
+  const loading = isOpen && Boolean(quote.sessionRef) && session === null && !failed
+
   useEffect(() => {
-    if (isOpen && quote.sessionRef) {
-      setLoading(true);
-      loadSession(quote.sessionRef)
-        .then((data) => {
-          setSession(data);
-        })
-        .catch((err) => {
-          console.error('Failed to load session:', err);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
+    if (!isOpen || !quote.sessionRef) return
+    let cancelled = false
+    loadSession(quote.sessionRef)
+      .then((data) => {
+        if (!cancelled) setSession(data)
+      })
+      .catch((err) => {
+        console.error('Failed to load session:', err)
+        if (!cancelled) setFailed(true)
+      })
+    return () => {
+      cancelled = true
     }
-  }, [isOpen, quote.sessionRef, loadSession]);
-  
+  }, [isOpen, quote.sessionRef, loadSession])
+
   // Close on escape
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
-  }, [onClose]);
-  
-  if (!isOpen) return null;
-  
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleEsc)
+    return () => window.removeEventListener('keydown', handleEsc)
+  }, [onClose])
+
+  if (!isOpen) return null
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -58,7 +60,7 @@ export function TimeMachineModal({ quote, isOpen, onClose }: TimeMachineModalPro
             exit={{ opacity: 0 }}
             onClick={onClose}
           />
-          
+
           {/* Modal */}
           <motion.div
             className="tm-modal"
@@ -80,7 +82,7 @@ export function TimeMachineModal({ quote, isOpen, onClose }: TimeMachineModalPro
                 <X size={20} />
               </button>
             </div>
-            
+
             {/* Tabs */}
             <div className="tm-tabs">
               <TabButton
@@ -108,7 +110,7 @@ export function TimeMachineModal({ quote, isOpen, onClose }: TimeMachineModalPro
                 label="Screenshot"
               />
             </div>
-            
+
             {/* Content */}
             <div className="tm-content">
               {loading ? (
@@ -124,12 +126,8 @@ export function TimeMachineModal({ quote, isOpen, onClose }: TimeMachineModalPro
                 </div>
               ) : (
                 <>
-                  {activeTab === 'transcript' && (
-                    <TranscriptView session={session} quote={quote} />
-                  )}
-                  {activeTab === 'files' && (
-                    <FilesView files={session.fileSnapshots} />
-                  )}
+                  {activeTab === 'transcript' && <TranscriptView session={session} quote={quote} />}
+                  {activeTab === 'files' && <FilesView files={session.fileSnapshots} />}
                   {activeTab === 'git' && (
                     <GitView gitHead={session.gitHead} gitDiff={session.gitDiff} />
                   )}
@@ -143,50 +141,44 @@ export function TimeMachineModal({ quote, isOpen, onClose }: TimeMachineModalPro
         </>
       )}
     </AnimatePresence>
-  );
+  )
 }
 
 // Tab Button Component
 interface TabButtonProps {
-  active: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  label: string;
+  active: boolean
+  onClick: () => void
+  icon: React.ReactNode
+  label: string
 }
 
 function TabButton({ active, onClick, icon, label }: TabButtonProps) {
   return (
-    <button
-      className={`tm-tab ${active ? 'active' : ''}`}
-      onClick={onClick}
-    >
+    <button className={`tm-tab ${active ? 'active' : ''}`} onClick={onClick}>
       {icon}
       <span>{label}</span>
     </button>
-  );
+  )
 }
 
 // Transcript View
 function TranscriptView({ session, quote }: { session: Session; quote: Quote }) {
-  const lines = session.transcript.split('\n');
-  
+  const lines = session.transcript.split('\n')
+
   return (
     <div className="tm-transcript">
       {lines.map((line, i) => {
-        const isHighlighted = line.includes(quote.text.slice(0, 30));
-        
+        const isHighlighted = line.includes(quote.text.slice(0, 30))
+
         return (
-          <div
-            key={i}
-            className={`transcript-line ${isHighlighted ? 'highlighted' : ''}`}
-          >
+          <div key={i} className={`transcript-line ${isHighlighted ? 'highlighted' : ''}`}>
             <span className="line-number">{(i + 1).toString().padStart(3, '0')}</span>
             <span className="line-content">{line}</span>
           </div>
-        );
+        )
       })}
     </div>
-  );
+  )
 }
 
 // Files View
@@ -197,22 +189,20 @@ function FilesView({ files }: { files: Session['fileSnapshots'] }) {
         <FileText size={32} opacity={0.3} />
         <p>No file snapshots available</p>
       </div>
-    );
+    )
   }
-  
+
   return (
     <div className="tm-files">
       {files.map((file, i) => (
         <div key={i} className="file-item">
           <ChevronRight size={14} />
           <span className="file-path">{file.path}</span>
-          {file.language && (
-            <span className="file-lang">{file.language}</span>
-          )}
+          {file.language && <span className="file-lang">{file.language}</span>}
         </div>
       ))}
     </div>
-  );
+  )
 }
 
 // Git View
@@ -223,7 +213,7 @@ function GitView({ gitHead, gitDiff }: { gitHead: string; gitDiff?: string }) {
         <span className="git-label">Commit:</span>
         <code className="git-hash">{gitHead}</code>
       </div>
-      
+
       {gitDiff ? (
         <pre className="git-diff">{gitDiff}</pre>
       ) : (
@@ -233,7 +223,7 @@ function GitView({ gitHead, gitDiff }: { gitHead: string; gitDiff?: string }) {
         </div>
       )}
     </div>
-  );
+  )
 }
 
 // Screenshot View
@@ -245,12 +235,12 @@ function ScreenshotView({ screenshot }: { screenshot?: string }) {
         <p>No screenshot captured</p>
         <span>Terminal screenshots are captured automatically in future sessions</span>
       </div>
-    );
+    )
   }
-  
+
   return (
     <div className="tm-screenshot">
       <img src={screenshot} alt="Terminal state during session" />
     </div>
-  );
+  )
 }

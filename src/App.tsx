@@ -1,11 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Terminal, 
-  RefreshCw, 
-  Quote, 
-  Zap, 
-  Coffee, 
+import { useState, useEffect, useCallback } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import {
+  Terminal,
+  RefreshCw,
+  Quote,
+  Zap,
+  Coffee,
   Hash,
   Cpu,
   Sparkles,
@@ -15,137 +15,143 @@ import {
   Radio,
   Activity,
   MessageCircle,
-  Clock
-} from 'lucide-react';
-import { 
-  useQuoteStore,
-  useViewStore,
-  useTokenStore
-} from './stores';
-import { formatTokens, tokenStats } from './data/quotes';
-import { LiveCaptureSidebar } from './components/LiveCaptureSidebar';
-import { TokenFlowCanvas } from './components/TokenFlowCanvas';
-import { ConversationThread } from './components/ConversationThread';
-import { TimeMachineModal } from './components/TimeMachineModal';
-import type { Quote as QuoteType } from './types';
-import './App.css';
+  Clock,
+} from 'lucide-react'
+import { useQuoteStore, useViewStore, useTokenStore } from './stores'
+import { formatTokens, tokenStats } from './data/quotes'
+import { LiveCaptureSidebar } from './components/LiveCaptureSidebar'
+import { TokenFlowCanvas } from './components/TokenFlowCanvas'
+import { ConversationThread } from './components/ConversationThread'
+import { TimeMachineModal } from './components/TimeMachineModal'
+import type { Quote as QuoteType } from './types'
+import './App.css'
 
 // Source color mapping
 const sourceColors: Record<string, string> = {
-  'Claude': '#FF6B35',
-  'Gemini': '#4285F4',
-  'Kimi': '#00D9FF',
-  'Codex': '#238636',
-  'Antigravity': '#A855F7',
-  'OpenCode': '#F59E0B',
-  'User': '#22C55E',
+  Claude: '#FF6B35',
+  Gemini: '#4285F4',
+  Kimi: '#00D9FF',
+  Codex: '#238636',
+  Antigravity: '#A855F7',
+  OpenCode: '#F59E0B',
+  User: '#22C55E',
   'Z.ai': '#A855F7',
-  'MiMo': '#F59E0B',
-  'OpenRouter': '#10B981',
-  'Cursor': '#6366F1',
-  'Factory AI': '#EC4899'
-};
+  MiMo: '#F59E0B',
+  OpenRouter: '#10B981',
+  Cursor: '#6366F1',
+  'Factory AI': '#EC4899',
+}
 
 const sourceIcons: Record<string, string> = {
-  'Claude': '◈',
-  'Gemini': '◇',
-  'Kimi': '◉',
-  'Codex': '◎',
-  'Antigravity': '◆',
-  'OpenCode': '▣',
-  'User': '●',
+  Claude: '◈',
+  Gemini: '◇',
+  Kimi: '◉',
+  Codex: '◎',
+  Antigravity: '◆',
+  OpenCode: '▣',
+  User: '●',
   'Z.ai': '◐',
-  'MiMo': '◑',
-  'OpenRouter': '◒',
-  'Cursor': '◓',
-  'Factory AI': '◔'
-};
+  MiMo: '◑',
+  OpenRouter: '◒',
+  Cursor: '◓',
+  'Factory AI': '◔',
+}
 
 // Witty comparisons
-const wittyComparisons = tokenStats.wittyComparisons;
+const wittyComparisons = tokenStats.wittyComparisons
+
+// Pure, stable pick so the comparison can be derived during render.
+function pickComparison(quote: QuoteType): (typeof wittyComparisons)[number] {
+  let hash = 0
+  for (let i = 0; i < quote.text.length; i++) {
+    hash = (hash * 31 + quote.text.charCodeAt(i)) | 0
+  }
+  return wittyComparisons[Math.abs(hash) % wittyComparisons.length]
+}
 
 function App() {
   // New store-based state
-  const { 
-    quotes, 
-    getRandomQuote
-  } = useQuoteStore();
-  const { view, navigateTo } = useViewStore();
-  const { simulateFlow } = useTokenStore();
-  
+  const { quotes, getRandomQuote } = useQuoteStore()
+  const { view, navigateTo } = useViewStore()
+  const { simulateFlow } = useTokenStore()
+
   // Local UI state
-  const [currentQuote, setCurrentQuote] = useState<QuoteType>(getRandomQuote());
-  const [comparison, setComparison] = useState(wittyComparisons[Math.floor(Math.random() * wittyComparisons.length)]);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [statsVisible, setStatsVisible] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [timeMachineOpen, setTimeMachineOpen] = useState(false);
-  
+  const [currentQuote, setCurrentQuote] = useState<QuoteType>(getRandomQuote())
+  // Deterministic per-quote comparison keeps render pure; it changes with the quote.
+  const comparison = pickComparison(currentQuote)
+  const [isRefreshing, setIsRefreshing] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [statsVisible, setStatsVisible] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [timeMachineOpen, setTimeMachineOpen] = useState(false)
+
   const refreshQuote = useCallback(() => {
-    setIsRefreshing(true);
+    setIsRefreshing(true)
     setTimeout(() => {
-      setCurrentQuote(getRandomQuote());
-      setComparison(wittyComparisons[Math.floor(Math.random() * wittyComparisons.length)]);
-      setIsRefreshing(false);
-    }, 300);
-  }, [getRandomQuote]);
-  
+      setCurrentQuote(getRandomQuote())
+      setIsRefreshing(false)
+    }, 300)
+  }, [getRandomQuote])
+
   const copyQuote = useCallback(() => {
-    navigator.clipboard.writeText(`"${currentQuote.text}" — ${currentQuote.source}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }, [currentQuote]);
-  
+    navigator.clipboard.writeText(`"${currentQuote.text}" — ${currentQuote.source}`)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }, [currentQuote])
+
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Space to refresh quote (when not in input)
-      if (e.code === 'Space' && !e.repeat && !['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement).tagName)) {
-        e.preventDefault();
-        refreshQuote();
+      if (
+        e.code === 'Space' &&
+        !e.repeat &&
+        !['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement).tagName)
+      ) {
+        e.preventDefault()
+        refreshQuote()
       }
-      
+
       // ⌘/Ctrl + K to toggle sidebar
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        setSidebarOpen(prev => !prev);
+        e.preventDefault()
+        setSidebarOpen((prev) => !prev)
       }
-      
+
       // Escape to close sidebar
       if (e.key === 'Escape' && sidebarOpen) {
-        setSidebarOpen(false);
+        setSidebarOpen(false)
       }
-    };
-    
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [refreshQuote, sidebarOpen]);
-  
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [refreshQuote, sidebarOpen])
+
   // Initialize token flow simulation
   useEffect(() => {
-    simulateFlow();
-  }, [simulateFlow]);
-  
+    simulateFlow()
+  }, [simulateFlow])
 
-  
   return (
     <div className={`museum ${sidebarOpen ? 'sidebar-open' : ''}`}>
       {/* Skip link for accessibility */}
-      <a href="#main-content" className="skip-link">Skip to main content</a>
-      
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
       {/* Animated background grid */}
       <div className="grid-overlay" aria-hidden="true" />
       <div className="scanlines" aria-hidden="true" />
-      
+
       {/* Feature Navigation Toolbar */}
-      <motion.nav 
+      <motion.nav
         className="feature-toolbar"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.2 }}
       >
-        <button 
+        <button
           className={view.current === 'museum' ? 'active' : ''}
           onClick={() => navigateTo('museum')}
           title="Museum View"
@@ -153,7 +159,7 @@ function App() {
           <Quote size={14} />
           <span>MUSEUM</span>
         </button>
-        <button 
+        <button
           className={view.current === 'live' ? 'active' : ''}
           onClick={() => setSidebarOpen(true)}
           title="Live Capture (⌘K)"
@@ -161,7 +167,7 @@ function App() {
           <Radio size={14} />
           <span>LIVE</span>
         </button>
-        <button 
+        <button
           className={view.current === 'tokens' ? 'active' : ''}
           onClick={() => navigateTo('tokens')}
           title="Token Flow"
@@ -169,7 +175,7 @@ function App() {
           <Activity size={14} />
           <span>FLOW</span>
         </button>
-        <button 
+        <button
           className={view.current === 'conversations' ? 'active' : ''}
           onClick={() => navigateTo('conversations')}
           title="Conversations"
@@ -178,7 +184,7 @@ function App() {
           <span>THREADS</span>
         </button>
         <div className="toolbar-divider" />
-        <button 
+        <button
           className={`stats-btn ${statsVisible ? 'active' : ''}`}
           onClick={() => setStatsVisible(!statsVisible)}
           title="Toggle Statistics"
@@ -189,7 +195,7 @@ function App() {
           <span>STATS</span>
         </button>
       </motion.nav>
-      
+
       {/* Sidebar Toggle (visible when sidebar closed) */}
       {!sidebarOpen && (
         <motion.button
@@ -205,13 +211,13 @@ function App() {
           <span>LIVE</span>
         </motion.button>
       )}
-      
+
       {/* Live Capture Sidebar */}
       <LiveCaptureSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      
+
       {/* Header */}
       <header className="header">
-        <motion.div 
+        <motion.div
           className="logo"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -221,8 +227,6 @@ function App() {
           <span className="logo-text">CLI_QUOTE_MUSEUM</span>
           <span className="version">v2.0.0</span>
         </motion.div>
-        
-
       </header>
 
       {/* Main content */}
@@ -281,34 +285,30 @@ function App() {
                 </div>
 
                 {/* Quote text */}
-                <blockquote className="quote-text">
-                  {currentQuote.text}
-                </blockquote>
+                <blockquote className="quote-text">{currentQuote.text}</blockquote>
 
                 {/* Context */}
-                <p className="quote-context">
-                  {currentQuote.context}
-                </p>
+                <p className="quote-context">{currentQuote.context}</p>
 
                 {/* Meta info */}
                 <div className="quote-meta">
-                  <div 
+                  <div
                     className="source-badge"
-                    style={{ 
+                    style={{
                       color: sourceColors[currentQuote.source] || '#888',
-                      borderColor: sourceColors[currentQuote.source] || '#888'
+                      borderColor: sourceColors[currentQuote.source] || '#888',
                     }}
                   >
                     <span className="source-icon">{sourceIcons[currentQuote.source]}</span>
                     <span>{currentQuote.source.toUpperCase()}</span>
                   </div>
-                  
+
                   <div className="date-badge">
                     <span>{currentQuote.date}</span>
                   </div>
 
                   <div className="tags">
-                    {currentQuote.tags.slice(0, 3).map(tag => (
+                    {currentQuote.tags.slice(0, 3).map((tag) => (
                       <span key={tag} className="tag">
                         <Hash size={10} />
                         {tag}
@@ -319,7 +319,7 @@ function App() {
               </div>
 
               {/* Actions */}
-              <motion.div 
+              <motion.div
                 className="actions"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -333,9 +333,15 @@ function App() {
                   whileTap={{ scale: 0.98 }}
                   aria-label="Get random quote (Space)"
                 >
-                  <RefreshCw size={18} className={isRefreshing ? 'spinning' : ''} aria-hidden="true" />
+                  <RefreshCw
+                    size={18}
+                    className={isRefreshing ? 'spinning' : ''}
+                    aria-hidden="true"
+                  />
                   <span>RANDOM QUOTE</span>
-                  <kbd className="kbd" aria-label="Space keyboard shortcut">SPACE</kbd>
+                  <kbd className="kbd" aria-label="Space keyboard shortcut">
+                    SPACE
+                  </kbd>
                 </motion.button>
 
                 <motion.button
@@ -346,10 +352,14 @@ function App() {
                   aria-label={copied ? 'Quote copied to clipboard' : 'Copy quote to clipboard'}
                   aria-live="polite"
                 >
-                  {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+                  {copied ? (
+                    <Check size={18} aria-hidden="true" />
+                  ) : (
+                    <Copy size={18} aria-hidden="true" />
+                  )}
                   <span>{copied ? 'COPIED' : 'COPY'}</span>
                 </motion.button>
-                
+
                 <motion.button
                   className="btn btn-secondary"
                   onClick={() => setTimeMachineOpen(true)}
@@ -380,7 +390,9 @@ function App() {
               <div className="stats-grid">
                 {/* Total tokens */}
                 <div className="stat-card total">
-                  <div className="stat-icon"><Zap size={20} /></div>
+                  <div className="stat-icon">
+                    <Zap size={20} />
+                  </div>
                   <div className="stat-value">{formatTokens(tokenStats.totalTokens)}</div>
                   <div className="stat-label">TOTAL TOKENS</div>
                 </div>
@@ -388,12 +400,12 @@ function App() {
                 {/* By tool */}
                 {Object.entries(tokenStats.byTool).map(([tool, tokens]) => (
                   <div key={tool} className="stat-card tool">
-                    <div 
-                      className="stat-bar" 
-                      style={{ 
+                    <div
+                      className="stat-bar"
+                      style={{
                         width: `${(tokens / tokenStats.totalTokens) * 100}%`,
-                        background: sourceColors[tool] || '#666'
-                      }} 
+                        background: sourceColors[tool] || '#666',
+                      }}
                     />
                     <div className="stat-content">
                       <span className="tool-name" style={{ color: sourceColors[tool] }}>
@@ -406,7 +418,9 @@ function App() {
 
                 {/* Witty comparison */}
                 <div className="stat-card comparison">
-                  <div className="stat-icon"><Sparkles size={20} /></div>
+                  <div className="stat-icon">
+                    <Sparkles size={20} />
+                  </div>
                   <div className="comparison-content">
                     <span className="comparison-value">
                       {comparison.value >= 1 ? comparison.value.toLocaleString() : comparison.value}
@@ -419,14 +433,18 @@ function App() {
 
                 {/* Session count estimate */}
                 <div className="stat-card sessions">
-                  <div className="stat-icon"><Coffee size={20} /></div>
+                  <div className="stat-icon">
+                    <Coffee size={20} />
+                  </div>
                   <div className="stat-value">428</div>
                   <div className="stat-label">SESSIONS LOGGED</div>
                 </div>
 
                 {/* Quote count */}
                 <div className="stat-card quotes">
-                  <div className="stat-icon"><Quote size={20} /></div>
+                  <div className="stat-icon">
+                    <Quote size={20} />
+                  </div>
                   <div className="stat-value">{quotes.length}</div>
                   <div className="stat-label">CURATED QUOTES</div>
                 </div>
@@ -442,9 +460,9 @@ function App() {
           <span className="footer-text">Built with caffeine and hallucinations</span>
         </div>
         <div className="footer-right">
-          <a 
-            href="https://nhadesign.xyz" 
-            target="_blank" 
+          <a
+            href="https://nhadesign.xyz"
+            target="_blank"
             rel="noopener noreferrer"
             className="footer-link"
           >
@@ -452,7 +470,7 @@ function App() {
           </a>
         </div>
       </footer>
-      
+
       {/* Time Machine Modal */}
       <TimeMachineModal
         quote={currentQuote}
@@ -460,7 +478,7 @@ function App() {
         onClose={() => setTimeMachineOpen(false)}
       />
     </div>
-  );
+  )
 }
 
-export default App;
+export default App
