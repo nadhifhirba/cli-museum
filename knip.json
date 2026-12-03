@@ -1,7 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["src/main.tsx"],
-  "project": ["src/**/*.ts", "src/**/*.tsx"],
-  "ignore": ["src/test/**", "**/*.d.ts"],
-  "ignoreDependencies": ["@fontsource/geist-mono", "lenis"]
+  "entry": ["src/test/**/*.test.ts"],
+  "project": ["src/**/*.{ts,tsx}"],
+  "ignore": [".husky/**"],
+  "ignoreDependencies": ["@fontsource/geist-mono", "lenis", "lint-staged"],
+  "rules": { "types": "off" }
 }

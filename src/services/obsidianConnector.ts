@@ -27,19 +27,3 @@ export async function getSessionFromVault(sessionRef: string): Promise<Session |
     quotes: [],
   }
 }
-
-/**
- * Search vault for sessions matching criteria
- */
-export async function searchSessions(_query: string): Promise<Session[]> {
-  // TODO: Implement vault search
-  return []
-}
-
-/**
- * Get file content at specific git commit
- */
-export async function getFileAtCommit(_filePath: string, commitHash: string): Promise<string> {
-  // TODO: Implement git show
-  return `[File content at ${commitHash}]`
-}

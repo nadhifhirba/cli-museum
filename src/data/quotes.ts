@@ -976,12 +976,8 @@ export const tokenStats: LegacyTokenStats = {
 }
 
 export const getRandomQuote = (): LegacyQuote => quotes[Math.floor(Math.random() * quotes.length)]
-export const getRandomComparison = (): LegacyComparison =>
-  tokenStats.wittyComparisons[Math.floor(Math.random() * tokenStats.wittyComparisons.length)]
 export const formatTokens = (n: number): string => {
   if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M`
   if (n >= 1000) return `${(n / 1000).toFixed(1)}K`
   return n.toLocaleString()
 }
-export const allTags = [...new Set(quotes.flatMap((q) => q.tags))].sort()
-export const allSources = [...new Set(quotes.map((q) => q.source))].sort()
