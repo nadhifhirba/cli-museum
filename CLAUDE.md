@@ -71,7 +71,7 @@ docker-compose up
 
 ```css
 --bg-primary: #0a0a0a;
---accent-orange: #FF6B35;
+--accent-orange: #ff6b35;
 --text-primary: #ffffff;
 --font-mono: 'Geist Mono', 'SF Mono', monospace;
 ```

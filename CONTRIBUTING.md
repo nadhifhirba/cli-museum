@@ -43,6 +43,7 @@ npm run test
 ## Branch Protection
 
 This repository uses branch protection rules:
+
 - All PRs require review before merging
 - CI checks must pass before merging
 - Force pushes to main are prohibited

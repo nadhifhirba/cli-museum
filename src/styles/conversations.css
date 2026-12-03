@@ -261,19 +261,19 @@
   .thread-message.is-response {
     margin-left: var(--space-2);
   }
-  
+
   .thread-message.is-response::before {
     display: none;
   }
-  
+
   .thread-line {
     margin-left: 17px;
   }
-  
+
   .tool-buttons {
     justify-content: center;
   }
-  
+
   .selector-options {
     flex-wrap: wrap;
     justify-content: center;

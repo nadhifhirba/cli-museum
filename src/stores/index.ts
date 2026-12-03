@@ -1,8 +1,8 @@
 // CLI Quote Museum v2.0 — State Management Exports
-export { useQuoteStore } from './useQuoteStore';
-export { useLiveStore } from './useLiveStore';
-export { useTokenStore } from './useTokenStore';
-export { useViewStore } from './useViewStore';
+export { useQuoteStore } from './useQuoteStore'
+export { useLiveStore } from './useLiveStore'
+export { useTokenStore } from './useTokenStore'
+export { useViewStore } from './useViewStore'
 
 // Re-export types for convenience
 export type {
@@ -13,5 +13,5 @@ export type {
   TokenFlow,
   TokenTimeRange,
   MuseumView,
-  ConnectionStatus
-} from '../types';
+  ConnectionStatus,
+} from '../types'

@@ -1,13 +1,13 @@
 // Feature 1: Live Capture Stream Sidebar
-import { useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Radio, Wifi, WifiOff, Star, X, Zap } from 'lucide-react';
-import { useLiveStore } from '../stores';
-import type { PendingQuote } from '../types';
+import { useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Radio, Wifi, WifiOff, Star, X, Zap } from 'lucide-react'
+import { useLiveStore } from '../stores'
+import type { PendingQuote } from '../types'
 
 interface LiveCaptureSidebarProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen: boolean
+  onClose: () => void
 }
 
 export function LiveCaptureSidebar({ isOpen, onClose }: LiveCaptureSidebarProps) {
@@ -21,60 +21,60 @@ export function LiveCaptureSidebar({ isOpen, onClose }: LiveCaptureSidebarProps)
     addPending,
     immortalize,
     discard,
-    clearExpired
-  } = useLiveStore();
-  
+    clearExpired,
+  } = useLiveStore()
+
   // WebSocket connection effect
   useEffect(() => {
-    if (!isLive) return;
-    
+    if (!isLive) return
+
     // Import WebSocket client dynamically
-    let cleanup: (() => void) | undefined;
-    
+    let cleanup: (() => void) | undefined
+
     import('../services/websocketClient').then(({ getWebSocketClient }) => {
-      const ws = getWebSocketClient();
-      
+      const ws = getWebSocketClient()
+
       // Connect to WebSocket
-      ws.connect();
-      
+      ws.connect()
+
       // Listen for incoming quotes
       const unsubscribe = ws.onMessage((quote: PendingQuote) => {
-        addPending(quote);
-      });
-      
+        addPending(quote)
+      })
+
       cleanup = () => {
-        unsubscribe();
-        ws.disconnect();
-      };
-    });
-    
+        unsubscribe()
+        ws.disconnect()
+      }
+    })
+
     // Clear expired quotes periodically
-    const interval = setInterval(clearExpired, 30000);
-    
+    const interval = setInterval(clearExpired, 30000)
+
     return () => {
-      cleanup?.();
-      clearInterval(interval);
-    };
-  }, [isLive, addPending, clearExpired]);
-  
+      cleanup?.()
+      clearInterval(interval)
+    }
+  }, [isLive, addPending, clearExpired])
+
   const getStatusIcon = () => {
     switch (connectionStatus) {
       case 'connected':
-        return <Wifi size={14} className="status-icon connected" />;
+        return <Wifi size={14} className="status-icon connected" />
       case 'connecting':
-        return <Zap size={14} className="status-icon connecting" />;
+        return <Zap size={14} className="status-icon connecting" />
       case 'error':
-        return <WifiOff size={14} className="status-icon error" />;
+        return <WifiOff size={14} className="status-icon error" />
       default:
-        return <WifiOff size={14} className="status-icon disconnected" />;
+        return <WifiOff size={14} className="status-icon disconnected" />
     }
-  };
-  
+  }
+
   const getStatusText = () => {
-    if (!isLive) return 'OFFLINE';
-    return connectionStatus.toUpperCase();
-  };
-  
+    if (!isLive) return 'OFFLINE'
+    return connectionStatus.toUpperCase()
+  }
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -95,7 +95,7 @@ export function LiveCaptureSidebar({ isOpen, onClose }: LiveCaptureSidebarProps)
               <X size={18} />
             </button>
           </div>
-          
+
           {/* Live Toggle */}
           <div className="live-toggle-container">
             <button
@@ -109,7 +109,7 @@ export function LiveCaptureSidebar({ isOpen, onClose }: LiveCaptureSidebarProps)
             </button>
             <span className="status-text">{getStatusText()}</span>
           </div>
-          
+
           {/* Stats */}
           <div className="capture-stats">
             <div className="stat-item">
@@ -125,7 +125,7 @@ export function LiveCaptureSidebar({ isOpen, onClose }: LiveCaptureSidebarProps)
               <span className="stat-value pending">{pendingQuotes.length}</span>
             </div>
           </div>
-          
+
           {/* Pending Quotes */}
           <div className="pending-list">
             <AnimatePresence mode="popLayout">
@@ -138,7 +138,7 @@ export function LiveCaptureSidebar({ isOpen, onClose }: LiveCaptureSidebarProps)
                 />
               ))}
             </AnimatePresence>
-            
+
             {pendingQuotes.length === 0 && (
               <div className="empty-state">
                 {isLive ? (
@@ -160,25 +160,25 @@ export function LiveCaptureSidebar({ isOpen, onClose }: LiveCaptureSidebarProps)
         </motion.aside>
       )}
     </AnimatePresence>
-  );
+  )
 }
 
 // Individual pending quote card
 interface PendingQuoteCardProps {
-  quote: PendingQuote;
-  onImmortalize: () => void;
-  onDiscard: () => void;
+  quote: PendingQuote
+  onImmortalize: () => void
+  onDiscard: () => void
 }
 
 function PendingQuoteCard({ quote, onImmortalize, onDiscard }: PendingQuoteCardProps) {
   const sourceColors: Record<string, string> = {
-    'Claude': '#FF6B35',
-    'Gemini': '#4285F4',
-    'Kimi': '#00D9FF',
-    'Codex': '#238636',
-    'User': '#22C55E'
-  };
-  
+    Claude: '#FF6B35',
+    Gemini: '#4285F4',
+    Kimi: '#00D9FF',
+    Codex: '#238636',
+    User: '#22C55E',
+  }
+
   return (
     <motion.div
       className="pending-card"
@@ -189,18 +189,18 @@ function PendingQuoteCard({ quote, onImmortalize, onDiscard }: PendingQuoteCardP
       transition={{ type: 'spring', damping: 20 }}
     >
       <div className="pending-content">
-        <p className="pending-text">"{quote.text.slice(0, 100)}{quote.text.length > 100 ? '...' : ''}"</p>
+        <p className="pending-text">
+          "{quote.text.slice(0, 100)}
+          {quote.text.length > 100 ? '...' : ''}"
+        </p>
         <div className="pending-meta">
-          <span 
-            className="pending-source"
-            style={{ color: sourceColors[quote.source] || '#888' }}
-          >
+          <span className="pending-source" style={{ color: sourceColors[quote.source] || '#888' }}>
             {quote.source}
           </span>
           <span className="pending-context">{quote.context.slice(0, 40)}...</span>
         </div>
       </div>
-      
+
       <div className="pending-actions">
         <motion.button
           className="action-btn immortalize"
@@ -212,7 +212,7 @@ function PendingQuoteCard({ quote, onImmortalize, onDiscard }: PendingQuoteCardP
         >
           <Star size={16} />
         </motion.button>
-        
+
         <motion.button
           className="action-btn discard"
           onClick={onDiscard}
@@ -225,5 +225,5 @@ function PendingQuoteCard({ quote, onImmortalize, onDiscard }: PendingQuoteCardP
         </motion.button>
       </div>
     </motion.div>
-  );
+  )
 }

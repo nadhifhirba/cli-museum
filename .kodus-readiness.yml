@@ -14,30 +14,30 @@ pillars:
   styleLinting:
     enabled: true
     required: true
-    
+
   testing:
     enabled: true
     required: true
     coverage:
       threshold: 80
-      
+
   documentation:
     enabled: true
     required: true
-    
+
   devEnvironment:
     enabled: true
     required: true
     containerization: true
-    
+
   cicd:
     enabled: true
     required: true
-    
+
   codeHealth:
     enabled: true
     required: true
-    
+
   security:
     enabled: true
     required: true

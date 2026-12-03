@@ -15,7 +15,7 @@
 .grid-overlay {
   position: fixed;
   inset: 0;
-  background-image: 
+  background-image:
     linear-gradient(var(--grid-color) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
   background-size: 50px 50px;
@@ -26,8 +26,13 @@
 }
 
 @keyframes gridPulse {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 0.6; }
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.6;
+  }
 }
 
 .scanlines {
@@ -46,8 +51,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grid-overlay { animation: none; opacity: 0.3; }
-  .scanlines { opacity: 0.15; }
+  .grid-overlay {
+    animation: none;
+    opacity: 0.3;
+  }
+  .scanlines {
+    opacity: 0.15;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -229,17 +239,17 @@
     top: auto;
     bottom: calc(var(--space-4) + 60px);
   }
-  
+
   .feature-toolbar button span {
     display: none;
   }
-  
+
   .feature-toolbar button {
     width: 36px;
     justify-content: center;
     padding: 0;
   }
-  
+
   .header {
     padding-top: var(--space-6);
   }
@@ -290,8 +300,15 @@
 }
 
 @keyframes livePulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(1.2); }
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -321,7 +338,7 @@
   border: 1px solid hsl(var(--border));
   border-radius: var(--radius-lg);
   position: relative;
-  box-shadow: 
+  box-shadow:
     0 0 0 1px hsl(var(--background)),
     var(--shadow-2xl);
 }
@@ -551,7 +568,7 @@
   .stat-card.total {
     grid-column: span 1;
   }
-  
+
   .stats-grid {
     grid-template-columns: 1fr;
   }
@@ -701,11 +718,11 @@
     --text-muted: hsl(0 0% 60%);
     --border: hsl(0 0% 30%);
   }
-  
+
   .quote-container {
     border-width: 2px;
   }
-  
+
   .btn {
     border-width: 2px;
   }
@@ -1006,7 +1023,7 @@
     width: 100%;
     z-index: calc(var(--z-modal) + 10);
   }
-  
+
   .sidebar-toggle {
     top: auto;
     bottom: var(--space-4);

@@ -1,34 +1,26 @@
 // Feature 3: AI Response Generator for Quote Conversations
-import type { Quote, AIResponse } from '../types';
+import type { Quote, AIResponse } from '../types'
 
 // Fallback responses when API is unavailable
 const FALLBACK_RESPONSES: Record<string, string[]> = {
   Claude: [
     "I'd have phrased that differently, but the energy is right.",
     "Solid insight. Let's ship it.",
-    "Have you considered the edge cases?"
+    'Have you considered the edge cases?',
   ],
   Gemini: [
     "Fascinating perspective. Here's an alternative view...",
-    "The data supports this conclusion.",
-    "Let me google that for you."
+    'The data supports this conclusion.',
+    'Let me google that for you.',
   ],
-  Kimi: [
-    ".execute(immediately)",
-    "Gas pol? Gas pol.",
-    "I see what you did there."
-  ],
-  Codex: [
-    "LGTM",
-    "This code speaks for itself.",
-    "Minimal, efficient, merged."
-  ],
+  Kimi: ['.execute(immediately)', 'Gas pol? Gas pol.', 'I see what you did there.'],
+  Codex: ['LGTM', 'This code speaks for itself.', 'Minimal, efficient, merged.'],
   'Z.ai': [
-    "Processing... insight acquired.",
-    "Through the GLM lens, this makes sense.",
-    "Efficient. Like my token usage."
-  ]
-};
+    'Processing... insight acquired.',
+    'Through the GLM lens, this makes sense.',
+    'Efficient. Like my token usage.',
+  ],
+}
 
 /**
  * Generate an AI response to a quote
@@ -41,27 +33,27 @@ export async function generateAIResponse(
 ): Promise<AIResponse> {
   // Try Gemini API first
   try {
-    const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+    const apiKey = import.meta.env.VITE_GEMINI_API_KEY
     if (apiKey) {
-      const response = await callGeminiAPI(quote, respondingAs, personality, apiKey);
-      return response;
+      const response = await callGeminiAPI(quote, respondingAs, personality, apiKey)
+      return response
     }
   } catch (error) {
-    console.warn('[AIResponder] API call failed, using fallback:', error);
+    console.warn('[AIResponder] API call failed, using fallback:', error)
   }
-  
+
   // Fallback to canned response
-  const responses = FALLBACK_RESPONSES[respondingAs] || ["Interesting."];
-  const randomResponse = responses[Math.floor(Math.random() * responses.length)];
-  
+  const responses = FALLBACK_RESPONSES[respondingAs] || ['Interesting.']
+  const randomResponse = responses[Math.floor(Math.random() * responses.length)]
+
   return {
     id: crypto.randomUUID(),
     quoteId: quote.id,
     respondingAs,
     responseText: randomResponse,
     generatedAt: new Date(),
-    personality
-  };
+    personality,
+  }
 }
 
 async function callGeminiAPI(
@@ -83,7 +75,7 @@ Examples:
 - technical: precise, focused on implementation details
 - philosophical: broader implications, meta-commentary
 
-Response:`;
+Response:`
 
   const response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
@@ -94,25 +86,25 @@ Response:`;
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           maxOutputTokens: 100,
-          temperature: 0.9
-        }
-      })
+          temperature: 0.9,
+        },
+      }),
     }
-  );
-  
+  )
+
   if (!response.ok) {
-    throw new Error(`Gemini API error: ${response.status}`);
+    throw new Error(`Gemini API error: ${response.status}`)
   }
-  
-  const data = await response.json();
-  const responseText = data.candidates?.[0]?.content?.parts?.[0]?.text || "No comment.";
-  
+
+  const data = await response.json()
+  const responseText = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No comment.'
+
   return {
     id: crypto.randomUUID(),
     quoteId: quote.id,
     respondingAs,
     responseText: responseText.trim(),
     generatedAt: new Date(),
-    personality
-  };
+    personality,
+  }
 }

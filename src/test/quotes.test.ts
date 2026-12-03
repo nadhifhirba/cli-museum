@@ -7,20 +7,20 @@ describe('Quotes Data', () => {
   })
 
   it('should have unique IDs', () => {
-    const ids = quotes.map(q => q.id)
+    const ids = quotes.map((q) => q.id)
     const uniqueIds = new Set(ids)
     expect(uniqueIds.size).toBe(ids.length)
   })
 
   it('should have valid sources', () => {
     const validSources = ['Claude', 'Gemini', 'Kimi', 'Codex', 'User']
-    quotes.forEach(quote => {
+    quotes.forEach((quote) => {
       expect(validSources).toContain(quote.source)
     })
   })
 
   it('should have required fields', () => {
-    quotes.forEach(quote => {
+    quotes.forEach((quote) => {
       expect(quote.id).toBeDefined()
       expect(quote.text).toBeDefined()
       expect(quote.text.length).toBeGreaterThan(0)

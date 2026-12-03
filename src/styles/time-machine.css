@@ -324,15 +324,15 @@
     width: 95%;
     max-height: 90vh;
   }
-  
+
   .tm-tabs {
     padding: var(--space-2);
   }
-  
+
   .tm-tab span {
     display: none;
   }
-  
+
   .tm-tab {
     padding: 0 var(--space-3);
   }

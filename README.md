@@ -22,6 +22,7 @@ A curated collection of memorable, witty, and insightful lines from CLI coding s
 ## Features
 
 ### Core
+
 - 🎲 **Random Quote Generator** — Space bar to shuffle
 - 📊 **Token Statistics** — Track consumption across all CLI tools
 - 🎯 **Witty Comparisons** — "That's X Shakespeare plays worth of prompts"
@@ -30,6 +31,7 @@ A curated collection of memorable, witty, and insightful lines from CLI coding s
 - ⌨️ **Keyboard Shortcuts** — Space to refresh, ⌘K for Live
 
 ### Live Capture (New in v2.0)
+
 - 📡 **Real-time Capture** — MCP server captures quotes from CLI sessions
 - 🔔 **Pending Queue** — Review and immortalize captured quotes
 - 🤖 **Auto-Detection** — Pattern-based detection of witty moments
@@ -37,23 +39,24 @@ A curated collection of memorable, witty, and insightful lines from CLI coding s
 
 ## Token Consumption Stats
 
-| Tool | Tokens |
-|------|--------|
-| MiMo (Xiaomi) | 200,102,936 |
-| Gemini | 185,000,000 |
-| OpenRouter | 175,000,000 |
-| Z.ai | 92,000,000 |
-| Claude | 85,000,000 |
-| Kimi | 55,000,000 |
-| OpenCode | 48,000,000 |
-| Cursor | 38,000,000 |
-| Copilot | 25,000,000 |
-| Codex | 15,000,064 |
-| **Total** | **947,500,000** |
+| Tool          | Tokens          |
+| ------------- | --------------- |
+| MiMo (Xiaomi) | 200,102,936     |
+| Gemini        | 185,000,000     |
+| OpenRouter    | 175,000,000     |
+| Z.ai          | 92,000,000      |
+| Claude        | 85,000,000      |
+| Kimi          | 55,000,000      |
+| OpenCode      | 48,000,000      |
+| Cursor        | 38,000,000      |
+| Copilot       | 25,000,000      |
+| Codex         | 15,000,064      |
+| **Total**     | **947,500,000** |
 
 ### Fun Comparisons
 
 That's equivalent to:
+
 - **1,896x** Shakespeare's Complete Works
 - **3.4x** training GPT-3
 - **55,147x** Harry Potter and the Sorcerer's Stone
@@ -63,11 +66,13 @@ That's equivalent to:
 ## Live Capture Setup
 
 ### 1. Start WebSocket Bridge
+
 ```bash
 node services/websocket-bridge/index.js
 ```
 
 ### 2. Add MCP Server to Claude Code
+
 Edit `~/.claude.json`:
 
 ```json
@@ -85,6 +90,7 @@ Edit `~/.claude.json`:
 ```
 
 ### 3. Enable Live Capture
+
 Open http://localhost:5173 and press **⌘K** or click **LIVE** in the toolbar.
 
 ## Tech Stack
@@ -151,9 +157,11 @@ npm run build
 ## Adding Quotes
 
 ### Manual
+
 Edit `src/data/quotes.ts` and add to the `quotes` array.
 
 ### Via Live Capture
+
 With MCP server enabled, use `capture_quote` tool or let `detect_quotes` auto-find them.
 
 ---

@@ -1,5 +1,5 @@
 // Feature 4: Obsidian Vault Connector
-import type { Session } from '../types';
+import type { Session } from '../types'
 
 // const VAULT_PATH = '/Users/malka/Documents/Obsidian Vault';
 
@@ -13,9 +13,9 @@ export async function getSessionFromVault(sessionRef: string): Promise<Session |
   // 2. Parse frontmatter (tool, date, tokens, gitHead)
   // 3. Extract transcript content
   // 4. Load file snapshots from git at that point in time
-  
-  console.log(`[ObsidianConnector] Loading session: ${sessionRef}`);
-  
+
+  console.log(`[ObsidianConnector] Loading session: ${sessionRef}`)
+
   // Return mock data for now
   return {
     id: sessionRef,
@@ -24,8 +24,8 @@ export async function getSessionFromVault(sessionRef: string): Promise<Session |
     transcript: 'Transcript loading not yet implemented...',
     fileSnapshots: [],
     gitHead: 'unknown',
-    quotes: []
-  };
+    quotes: [],
+  }
 }
 
 /**
@@ -33,16 +33,13 @@ export async function getSessionFromVault(sessionRef: string): Promise<Session |
  */
 export async function searchSessions(_query: string): Promise<Session[]> {
   // TODO: Implement vault search
-  return [];
+  return []
 }
 
 /**
  * Get file content at specific git commit
  */
-export async function getFileAtCommit(
-  _filePath: string, 
-  commitHash: string
-): Promise<string> {
+export async function getFileAtCommit(_filePath: string, commitHash: string): Promise<string> {
   // TODO: Implement git show
-  return `[File content at ${commitHash}]`;
+  return `[File content at ${commitHash}]`
 }

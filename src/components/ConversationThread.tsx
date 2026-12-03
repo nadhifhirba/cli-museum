@@ -1,49 +1,49 @@
 // Feature 3: Quote Conversations — Cross-AI Threading
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, Sparkles, User, Bot } from 'lucide-react';
-import { useQuoteStore } from '../stores';
-import type { Quote, AIResponse } from '../types';
+import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { MessageCircle, Sparkles, User, Bot } from 'lucide-react'
+import { useQuoteStore } from '../stores'
+import type { Quote, AIResponse } from '../types'
 
 interface ConversationThreadProps {
-  quote: Quote;
+  quote: Quote
 }
 
-type Personality = 'sassy' | 'technical' | 'philosophical';
+type Personality = 'sassy' | 'technical' | 'philosophical'
 
 const PERSONALITY_LABELS: Record<Personality, string> = {
   sassy: 'Sassy',
   technical: 'Technical',
-  philosophical: 'Philosophical'
-};
+  philosophical: 'Philosophical',
+}
 
 const TOOL_OPTIONS: Array<{ id: AIResponse['respondingAs']; label: string; color: string }> = [
   { id: 'Claude', label: 'Claude', color: '#FF6B35' },
   { id: 'Gemini', label: 'Gemini', color: '#4285F4' },
   { id: 'Kimi', label: 'Kimi', color: '#00D9FF' },
   { id: 'Codex', label: 'Codex', color: '#238636' },
-];
+]
 
 export function ConversationThread({ quote }: ConversationThreadProps) {
-  const [personality, setPersonality] = useState<Personality>('sassy');
-  const [generating, setGenerating] = useState<string | null>(null);
-  const { generateResponse } = useQuoteStore();
-  
-  const responses = quote.conversationThread?.responses || [];
-  
+  const [personality, setPersonality] = useState<Personality>('sassy')
+  const [generating, setGenerating] = useState<string | null>(null)
+  const { generateResponse } = useQuoteStore()
+
+  const responses = quote.conversationThread?.responses || []
+
   const handleGenerate = async (tool: AIResponse['respondingAs']) => {
-    if (tool === quote.source) return; // Can't respond to self
-    
-    setGenerating(tool);
+    if (tool === quote.source) return // Can't respond to self
+
+    setGenerating(tool)
     try {
-      await generateResponse(quote.id, tool, personality);
+      await generateResponse(quote.id, tool, personality)
     } catch (error) {
-      console.error('Failed to generate response:', error);
+      console.error('Failed to generate response:', error)
     } finally {
-      setGenerating(null);
+      setGenerating(null)
     }
-  };
-  
+  }
+
   return (
     <div className="conversation-thread">
       {/* Original Quote */}
@@ -61,10 +61,10 @@ export function ConversationThread({ quote }: ConversationThreadProps) {
           </div>
         </div>
       </div>
-      
+
       {/* Thread Line */}
       <div className="thread-line" />
-      
+
       {/* AI Responses */}
       <div className="thread-responses">
         <AnimatePresence mode="popLayout">
@@ -78,8 +78,8 @@ export function ConversationThread({ quote }: ConversationThreadProps) {
               transition={{ type: 'spring', damping: 20 }}
               className="thread-message is-response"
             >
-              <div 
-                className="message-avatar" 
+              <div
+                className="message-avatar"
                 style={{ backgroundColor: getSourceColor(response.respondingAs) }}
               >
                 <Bot size={14} />
@@ -97,7 +97,7 @@ export function ConversationThread({ quote }: ConversationThreadProps) {
           ))}
         </AnimatePresence>
       </div>
-      
+
       {/* Generate Controls */}
       <div className="thread-controls">
         <div className="personality-selector">
@@ -117,7 +117,7 @@ export function ConversationThread({ quote }: ConversationThreadProps) {
             ))}
           </div>
         </div>
-        
+
         <div className="tool-selector">
           <span className="selector-label">
             <MessageCircle size={12} />
@@ -125,9 +125,9 @@ export function ConversationThread({ quote }: ConversationThreadProps) {
           </span>
           <div className="tool-buttons">
             {TOOL_OPTIONS.map((tool) => {
-              const hasResponse = responses.some(r => r.respondingAs === tool.id);
-              const isSelf = tool.id === quote.source;
-              
+              const hasResponse = responses.some((r) => r.respondingAs === tool.id)
+              const isSelf = tool.id === quote.source
+
               return (
                 <button
                   key={tool.id}
@@ -146,23 +146,23 @@ export function ConversationThread({ quote }: ConversationThreadProps) {
                     </>
                   )}
                 </button>
-              );
+              )
             })}
           </div>
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 function getSourceColor(source: string): string {
   const colors: Record<string, string> = {
-    'Claude': '#FF6B35',
-    'Gemini': '#4285F4',
-    'Kimi': '#00D9FF',
-    'Codex': '#238636',
-    'User': '#22C55E',
+    Claude: '#FF6B35',
+    Gemini: '#4285F4',
+    Kimi: '#00D9FF',
+    Codex: '#238636',
+    User: '#22C55E',
     'Z.ai': '#A855F7',
-  };
-  return colors[source] || '#888';
+  }
+  return colors[source] || '#888'
 }

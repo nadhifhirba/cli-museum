@@ -6,14 +6,14 @@ A curated collection of memorable lines from CLI coding sessions, built with Rea
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|------------|
-| Framework | React 19 |
-| Build Tool | Vite 8 |
-| Language | TypeScript 5 |
-| Styling | CSS Variables (Neo-Industrial Brutalism) |
-| Animation | Framer Motion |
-| Icons | Lucide React |
+| Layer      | Technology                               |
+| ---------- | ---------------------------------------- |
+| Framework  | React 19                                 |
+| Build Tool | Vite 8                                   |
+| Language   | TypeScript 5                             |
+| Styling    | CSS Variables (Neo-Industrial Brutalism) |
+| Animation  | Framer Motion                            |
+| Icons      | Lucide React                             |
 
 ## Project Structure
 
@@ -34,31 +34,34 @@ dist/                     # Build output
 ## Data Model
 
 ### Quote
+
 ```typescript
 interface Quote {
-  id: string;           // unique identifier
-  text: string;         // the quote itself
-  context: string;      // when/why it was said
-  source: 'Claude' | 'Gemini' | 'Kimi' | 'Codex' | 'User';
-  date: string;         // YYYY-MM-DD
-  tags: string[];       // categories
-  sessionRef?: string;  // transcript file reference
+  id: string // unique identifier
+  text: string // the quote itself
+  context: string // when/why it was said
+  source: 'Claude' | 'Gemini' | 'Kimi' | 'Codex' | 'User'
+  date: string // YYYY-MM-DD
+  tags: string[] // categories
+  sessionRef?: string // transcript file reference
 }
 ```
 
 ### TokenStats
+
 ```typescript
 interface TokenStats {
-  totalTokens: number;
-  byTool: Record<string, number>;
-  byMonth: Record<string, number>;
-  wittyComparisons: Comparison[];
+  totalTokens: number
+  byTool: Record<string, number>
+  byMonth: Record<string, number>
+  wittyComparisons: Comparison[]
 }
 ```
 
 ## Design System
 
 **Neo-Industrial Brutalism:**
+
 - Dark mode first (#0a0a0a)
 - Orange accent (#FF6B35)
 - Geist Mono typography
@@ -68,6 +71,7 @@ interface TokenStats {
 ## State Management
 
 Local React state only:
+
 - `currentQuote`: Currently displayed quote
 - `statsVisible`: Toggle for stats panel
 - `copied`: Copy feedback state
