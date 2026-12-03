@@ -331,7 +331,7 @@ function App() {
                   disabled={isRefreshing}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  aria-label="Get random quote (Space)"
+                  aria-label="Random quote — press Space"
                 >
                   <RefreshCw
                     size={18}
@@ -339,7 +339,7 @@ function App() {
                     aria-hidden="true"
                   />
                   <span>RANDOM QUOTE</span>
-                  <kbd className="kbd" aria-label="Space keyboard shortcut">
+                  <kbd className="kbd" aria-hidden="true">
                     SPACE
                   </kbd>
                 </motion.button>
