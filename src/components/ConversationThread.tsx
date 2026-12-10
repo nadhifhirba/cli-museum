@@ -62,8 +62,11 @@ export function ConversationThread({ quote }: ConversationThreadProps) {
         </div>
       </div>
 
-      {/* Thread Line */}
-      <div className="thread-line" />
+      {responses.length === 0 ? (
+        <p className="thread-empty">No replies hung yet. Pick a tone, then ask a tool below.</p>
+      ) : (
+        <div className="thread-line" />
+      )}
 
       {/* AI Responses */}
       <div className="thread-responses">

@@ -85,7 +85,7 @@ export function TokenFlowCanvas() {
       if (!ctx) return
 
       // Clear with trail effect
-      ctx.fillStyle = 'rgba(10, 10, 10, 0.15)'
+      ctx.fillStyle = 'rgba(20, 19, 15, 0.15)'
       ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
 
       // Update and draw particles
@@ -101,20 +101,9 @@ export function TokenFlowCanvas() {
         if (particle.y > CANVAS_HEIGHT) particle.y = 0
 
         // Draw particle
-        ctx.beginPath()
-        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2)
         ctx.fillStyle = toolColors[particle.tool] || '#888'
         ctx.globalAlpha = particle.alpha
-        ctx.fill()
-
-        // Draw glow for larger particles
-        if (particle.size > 4) {
-          ctx.beginPath()
-          ctx.arc(particle.x, particle.y, particle.size * 2, 0, Math.PI * 2)
-          ctx.fillStyle = toolColors[particle.tool] || '#888'
-          ctx.globalAlpha = particle.alpha * 0.2
-          ctx.fill()
-        }
+        ctx.fillRect(particle.x, particle.y, particle.size * 2, particle.size * 2)
       })
 
       ctx.globalAlpha = 1

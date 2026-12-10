@@ -1,14 +1,9 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Terminal,
   RefreshCw,
   Quote,
-  Zap,
-  Coffee,
-  Hash,
   Cpu,
-  Sparkles,
   Copy,
   Check,
   ExternalLink,
@@ -16,6 +11,8 @@ import {
   Activity,
   MessageCircle,
   Clock,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react'
 import { useQuoteStore, useViewStore, useTokenStore } from './stores'
 import { formatTokens, tokenStats } from './data/quotes'
@@ -42,19 +39,36 @@ const sourceColors: Record<string, string> = {
   'Factory AI': '#EC4899',
 }
 
-const sourceIcons: Record<string, string> = {
-  Claude: '◈',
-  Gemini: '◇',
-  Kimi: '◉',
-  Codex: '◎',
-  Antigravity: '◆',
-  OpenCode: '▣',
-  User: '●',
-  'Z.ai': '◐',
-  MiMo: '◑',
-  OpenRouter: '◒',
-  Cursor: '◓',
-  'Factory AI': '◔',
+const ROOM_LABELS: Record<string, { name: string; text: string }> = {
+  User: {
+    name: "The Visitors' Book",
+    text: 'What the human typed at two in the morning. Short, imperative, rarely punctuated, always obeyed.',
+  },
+  Claude: {
+    name: 'Room of Careful Hands',
+    text: 'Measured, thorough, and quick to admit it should have checked first.',
+  },
+  Gemini: {
+    name: 'Hall of Enthusiasm',
+    text: 'Greets every task like an opening night. The exclamation marks are load-bearing.',
+  },
+  Codex: {
+    name: 'The Quiet Annex',
+    text: 'Few words, mostly diffs. Hung sparingly, because it said so little.',
+  },
+}
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+
+function estimateTokens(q: QuoteType): number {
+  return Math.ceil((q.text.length + q.context.length) / 4)
+}
+
+function sizeClass(text: string): string {
+  if (text.length <= 48) return 'size-xl'
+  if (text.length <= 130) return 'size-l'
+  if (text.length <= 260) return 'size-m'
+  return 'size-s'
 }
 
 // Witty comparisons
@@ -70,14 +84,14 @@ function pickComparison(quote: QuoteType): (typeof wittyComparisons)[number] {
 }
 
 function App() {
-  // New store-based state
-  const { quotes, getRandomQuote } = useQuoteStore()
+  const { quotes } = useQuoteStore()
   const { view, navigateTo } = useViewStore()
   const { simulateFlow } = useTokenStore()
 
-  // Local UI state
-  const [currentQuote, setCurrentQuote] = useState<QuoteType>(getRandomQuote())
-  // Deterministic per-quote comparison keeps render pure; it changes with the quote.
+  const [room, setRoom] = useState<string>('all')
+  const [currentQuote, setCurrentQuote] = useState<QuoteType>(
+    () => quotes[Math.floor(Math.random() * quotes.length)]
+  )
   const comparison = pickComparison(currentQuote)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -85,13 +99,48 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [timeMachineOpen, setTimeMachineOpen] = useState(false)
 
+  const rooms = useMemo(() => {
+    const map = new Map<string, QuoteType[]>()
+    quotes.forEach((q) => map.set(q.source, [...(map.get(q.source) ?? []), q]))
+    return Array.from(map.entries())
+      .sort((a, b) => b[1].length - a[1].length)
+      .map(([source, list], i) => ({ source, list, numeral: ROMAN[i] ?? String(i + 1) }))
+  }, [quotes])
+
+  const activeRoom = rooms.find((r) => r.source === room)
+  const walk = useMemo(() => (activeRoom ? activeRoom.list : quotes), [activeRoom, quotes])
+  const position = Math.max(
+    0,
+    walk.findIndex((q) => q.id === currentQuote.id)
+  )
+
+  const hang = useCallback((q: QuoteType) => {
+    setCurrentQuote(q)
+    setCopied(false)
+  }, [])
+
   const refreshQuote = useCallback(() => {
+    if (walk.length === 0) return
     setIsRefreshing(true)
     setTimeout(() => {
-      setCurrentQuote(getRandomQuote())
+      hang(walk[Math.floor(Math.random() * walk.length)])
       setIsRefreshing(false)
     }, 300)
-  }, [getRandomQuote])
+  }, [walk, hang])
+
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      if (walk.length === 0) return
+      hang(walk[(position + dir + walk.length) % walk.length])
+    },
+    [walk, position, hang]
+  )
+
+  const enterRoom = (source: string) => {
+    setRoom(source)
+    const list = source === 'all' ? quotes : (rooms.find((r) => r.source === source)?.list ?? [])
+    if (list.length > 0) hang(list[0])
+  }
 
   const copyQuote = useCallback(() => {
     navigator.clipboard.writeText(`"${currentQuote.text}" — ${currentQuote.source}`)
@@ -99,26 +148,21 @@ function App() {
     setTimeout(() => setCopied(false), 2000)
   }, [currentQuote])
 
-  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Space to refresh quote (when not in input)
-      if (
-        e.code === 'Space' &&
-        !e.repeat &&
-        !['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement).tagName)
-      ) {
+      const typing = ['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement).tagName)
+      if (e.code === 'Space' && !e.repeat && !typing) {
         e.preventDefault()
         refreshQuote()
       }
-
-      // ⌘/Ctrl + K to toggle sidebar
+      if (!typing && view.current === 'museum' && !timeMachineOpen) {
+        if (e.key === 'ArrowRight') step(1)
+        if (e.key === 'ArrowLeft') step(-1)
+      }
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault()
         setSidebarOpen((prev) => !prev)
       }
-
-      // Escape to close sidebar
       if (e.key === 'Escape' && sidebarOpen) {
         setSidebarOpen(false)
       }
@@ -126,211 +170,249 @@ function App() {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [refreshQuote, sidebarOpen])
+  }, [refreshQuote, step, sidebarOpen, view, timeMachineOpen])
 
-  // Initialize token flow simulation
   useEffect(() => {
     simulateFlow()
   }, [simulateFlow])
 
+  const globalIndex = Math.max(
+    0,
+    quotes.findIndex((q) => q.id === currentQuote.id)
+  )
+  const year = currentQuote.date.slice(0, 4)
+  const accession = `CLI-${year}-${String(globalIndex + 1).padStart(4, '0')}`
+  const swatch = sourceColors[currentQuote.source] || '#6b675c'
+  const roomInfo = activeRoom
+    ? (ROOM_LABELS[activeRoom.source] ?? { name: `${activeRoom.source} Room`, text: '' })
+    : null
+  const dates = walk.map((q) => q.date).sort()
+
   return (
     <div className={`museum ${sidebarOpen ? 'sidebar-open' : ''}`}>
-      {/* Skip link for accessibility */}
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
-      {/* Animated background grid */}
-      <div className="grid-overlay" aria-hidden="true" />
-      <div className="scanlines" aria-hidden="true" />
+      <header className="masthead">
+        <div className="lockup">
+          <h1 className="wordmark">CLI Museum</h1>
+          <p className="exhibition">Permanent Collection, 2026</p>
+        </div>
 
-      {/* Feature Navigation Toolbar */}
-      <motion.nav
-        className="feature-toolbar"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-      >
-        <button
-          className={view.current === 'museum' ? 'active' : ''}
-          onClick={() => navigateTo('museum')}
-          title="Museum View"
-        >
-          <Quote size={14} />
-          <span>MUSEUM</span>
-        </button>
-        <button
-          className={view.current === 'live' ? 'active' : ''}
-          onClick={() => setSidebarOpen(true)}
-          title="Live Capture (⌘K)"
-        >
-          <Radio size={14} />
-          <span>LIVE</span>
-        </button>
-        <button
-          className={view.current === 'tokens' ? 'active' : ''}
-          onClick={() => navigateTo('tokens')}
-          title="Token Flow"
-        >
-          <Activity size={14} />
-          <span>FLOW</span>
-        </button>
-        <button
-          className={view.current === 'conversations' ? 'active' : ''}
-          onClick={() => navigateTo('conversations')}
-          title="Conversations"
-        >
-          <MessageCircle size={14} />
-          <span>THREADS</span>
-        </button>
-        <div className="toolbar-divider" />
-        <button
-          className={`stats-btn ${statsVisible ? 'active' : ''}`}
-          onClick={() => setStatsVisible(!statsVisible)}
-          title="Toggle Statistics"
-          aria-expanded={statsVisible}
-          aria-controls="stats-panel"
-        >
-          <Cpu size={14} />
-          <span>STATS</span>
-        </button>
-      </motion.nav>
-
-      {/* Sidebar Toggle (visible when sidebar closed) */}
-      {!sidebarOpen && (
-        <motion.button
-          className="sidebar-toggle"
-          onClick={() => setSidebarOpen(true)}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          title="Open Live Capture (⌘K)"
-        >
-          <span className="live-dot offline" />
-          <span>LIVE</span>
-        </motion.button>
-      )}
-
-      {/* Live Capture Sidebar */}
-      <LiveCaptureSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-
-      {/* Header */}
-      <header className="header">
-        <motion.div
-          className="logo"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <Terminal className="logo-icon" />
-          <span className="logo-text">CLI_QUOTE_MUSEUM</span>
-          <span className="version">v2.0.0</span>
-        </motion.div>
+        <nav className="feature-toolbar" aria-label="Galleries">
+          <button
+            className={view.current === 'museum' ? 'active' : ''}
+            onClick={() => navigateTo('museum')}
+            title="Museum View"
+          >
+            <Quote size={14} aria-hidden="true" />
+            <span>MUSEUM</span>
+          </button>
+          <button
+            className={sidebarOpen ? 'active' : ''}
+            onClick={() => setSidebarOpen(true)}
+            title="Live Capture (⌘K)"
+          >
+            <Radio size={14} aria-hidden="true" />
+            <span>LIVE</span>
+          </button>
+          <button
+            className={view.current === 'tokens' ? 'active' : ''}
+            onClick={() => navigateTo('tokens')}
+            title="Token Flow"
+          >
+            <Activity size={14} aria-hidden="true" />
+            <span>FLOW</span>
+          </button>
+          <button
+            className={view.current === 'conversations' ? 'active' : ''}
+            onClick={() => navigateTo('conversations')}
+            title="Conversations"
+          >
+            <MessageCircle size={14} aria-hidden="true" />
+            <span>THREADS</span>
+          </button>
+          <button
+            className={`stats-btn ${statsVisible ? 'active' : ''}`}
+            onClick={() => setStatsVisible(!statsVisible)}
+            title="Toggle Statistics"
+            aria-expanded={statsVisible}
+            aria-controls="stats-panel"
+          >
+            <Cpu size={14} aria-hidden="true" />
+            <span>STATS</span>
+          </button>
+        </nav>
       </header>
 
-      {/* Main content */}
+      <LiveCaptureSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+
       <main id="main-content" className="main" role="main" aria-live="polite" aria-atomic="true">
+        {view.current === 'museum' && (
+          <div className="rooms" role="group" aria-label="Rooms">
+            <button
+              className={`room-tab ${room === 'all' ? 'active' : ''}`}
+              onClick={() => enterRoom('all')}
+              aria-pressed={room === 'all'}
+            >
+              <span className="room-numeral">Atrium</span>
+              <span className="room-count">{quotes.length}</span>
+            </button>
+            {rooms.map((r) => (
+              <button
+                key={r.source}
+                className={`room-tab ${room === r.source ? 'active' : ''}`}
+                onClick={() => enterRoom(r.source)}
+                aria-pressed={room === r.source}
+              >
+                <span
+                  className="room-swatch"
+                  style={{ background: sourceColors[r.source] || '#6b675c' }}
+                />
+                <span className="room-numeral">
+                  {r.numeral}. {r.source}
+                </span>
+                <span className="room-count">{r.list.length}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
         <AnimatePresence mode="wait">
           {view.current === 'tokens' ? (
             <motion.div
-              key="token-flow"
-              initial={{ opacity: 0, y: 20 }}
+              key="tokens"
+              className="view-panel"
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.4 }}
-              style={{ width: '100%', maxWidth: '1000px' }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
             >
-              <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-                <h2 style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: '0.5rem' }}>
-                  Token Burn Visualization
-                </h2>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-                  947.5M tokens consumed across all CLI tools
-                </p>
+              <div className="view-head">
+                <h2>Token Burn</h2>
+                <p>947.5M tokens consumed across all CLI tools</p>
               </div>
               <TokenFlowCanvas />
             </motion.div>
           ) : view.current === 'conversations' ? (
             <motion.div
               key="conversations"
-              initial={{ opacity: 0, y: 20 }}
+              className="view-panel"
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.4 }}
-              style={{ width: '100%' }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
             >
-              <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-                <h2 style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: '0.5rem' }}>
-                  Quote Conversations
-                </h2>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-                  What would other AI assistants say?
-                </p>
+              <div className="view-head">
+                <h2>Quote Conversations</h2>
+                <p>What would other AI assistants say?</p>
               </div>
               <ConversationThread quote={currentQuote} />
             </motion.div>
           ) : (
             <motion.div
-              key="quote-view"
-              initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -20, filter: 'blur(10px)' }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              key="museum"
+              className="gallery"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
             >
-              <div className="quote-container">
-                {/* Quote icon */}
-                <div className="quote-icon">
-                  <Quote size={48} />
+              {roomInfo && (
+                <aside className="wall-label">
+                  <h2 className="wall-label-title">
+                    Room {activeRoom?.numeral}. {roomInfo.name}
+                  </h2>
+                  <p className="wall-label-text">{roomInfo.text}</p>
+                  <p className="wall-label-meta">
+                    {walk.length} works · {dates[0]} to {dates[dates.length - 1]}
+                  </p>
+                </aside>
+              )}
+
+              {walk.length === 0 ? (
+                <div className="empty-room">
+                  <h2>This room is empty.</h2>
+                  <p>
+                    Nothing has been hung here yet. Switch on Live capture to start a collection.
+                  </p>
                 </div>
+              ) : (
+                <div className="quote-container hang">
+                  <div className="light-pool" aria-hidden="true" />
+                  <figure className={`frame-wrap ${isRefreshing ? 'is-changing' : ''}`}>
+                    <div className="frame">
+                      <div className="mat">
+                        <div className="screen">
+                          <div className="screen-bar">
+                            <span>{currentQuote.sessionRef}</span>
+                            <span>
+                              {position + 1} / {walk.length}
+                            </span>
+                          </div>
+                          <blockquote className={`quote-text ${sizeClass(currentQuote.text)}`}>
+                            {currentQuote.text}
+                          </blockquote>
+                        </div>
+                      </div>
+                    </div>
 
-                {/* Quote text */}
-                <blockquote className="quote-text">{currentQuote.text}</blockquote>
-
-                {/* Context */}
-                <p className="quote-context">{currentQuote.context}</p>
-
-                {/* Meta info */}
-                <div className="quote-meta">
-                  <div
-                    className="source-badge"
-                    style={{
-                      color: sourceColors[currentQuote.source] || '#888',
-                      borderColor: sourceColors[currentQuote.source] || '#888',
-                    }}
-                  >
-                    <span className="source-icon">{sourceIcons[currentQuote.source]}</span>
-                    <span>{currentQuote.source.toUpperCase()}</span>
-                  </div>
-
-                  <div className="date-badge">
-                    <span>{currentQuote.date}</span>
-                  </div>
-
-                  <div className="tags">
-                    {currentQuote.tags.slice(0, 3).map((tag) => (
-                      <span key={tag} className="tag">
-                        <Hash size={10} />
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                    <figcaption className="plaque">
+                      <p className="accession">{accession}</p>
+                      <div className="source-badge">
+                        <span className="source-swatch" style={{ background: swatch }} />
+                        <span>{currentQuote.source}</span>
+                      </div>
+                      <dl className="plaque-data">
+                        <div>
+                          <dt>Date</dt>
+                          <dd className="date-badge">{currentQuote.date}</dd>
+                        </div>
+                        <div>
+                          <dt>Est. tokens</dt>
+                          <dd>{estimateTokens(currentQuote)}</dd>
+                        </div>
+                      </dl>
+                      <p className="curator">{currentQuote.context}</p>
+                      <p className="tags">
+                        {currentQuote.tags.slice(0, 3).map((tag) => (
+                          <span key={tag} className="tag">
+                            {tag}
+                          </span>
+                        ))}
+                      </p>
+                    </figcaption>
+                  </figure>
                 </div>
-              </div>
+              )}
 
-              {/* Actions */}
               <motion.div
                 className="actions"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 0.3 }}
+                transition={{ delay: 0.2 }}
               >
-                <motion.button
+                <button
+                  className="btn btn-icon"
+                  onClick={() => step(-1)}
+                  aria-label="Previous work"
+                  disabled={walk.length < 2}
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+                <button
+                  className="btn btn-icon"
+                  onClick={() => step(1)}
+                  aria-label="Next work"
+                  disabled={walk.length < 2}
+                >
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+                <button
                   className="btn btn-primary"
                   onClick={refreshQuote}
-                  disabled={isRefreshing}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  disabled={isRefreshing || walk.length === 0}
                   aria-label="Random quote — press Space"
                 >
                   <RefreshCw
@@ -342,13 +424,11 @@ function App() {
                   <kbd className="kbd" aria-hidden="true">
                     SPACE
                   </kbd>
-                </motion.button>
+                </button>
 
-                <motion.button
+                <button
                   className="btn btn-secondary"
                   onClick={copyQuote}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
                   aria-label={copied ? 'Quote copied to clipboard' : 'Copy quote to clipboard'}
                   aria-live="polite"
                 >
@@ -358,120 +438,92 @@ function App() {
                     <Copy size={18} aria-hidden="true" />
                   )}
                   <span>{copied ? 'COPIED' : 'COPY'}</span>
-                </motion.button>
+                </button>
 
-                <motion.button
+                <button
                   className="btn btn-secondary"
                   onClick={() => setTimeMachineOpen(true)}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
                   aria-label="View context in Time Machine"
                   title="View full session context"
                 >
-                  <Clock size={18} />
+                  <Clock size={18} aria-hidden="true" />
                   <span>CONTEXT</span>
-                </motion.button>
+                </button>
               </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Stats Panel */}
         <AnimatePresence>
           {statsVisible && (
-            <motion.div
+            <motion.section
               id="stats-panel"
               className="stats-panel"
+              aria-label="Collection ledger"
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.25 }}
             >
+              <h2 className="ledger-title">Collection ledger</h2>
               <div className="stats-grid">
-                {/* Total tokens */}
                 <div className="stat-card total">
-                  <div className="stat-icon">
-                    <Zap size={20} />
-                  </div>
-                  <div className="stat-value">{formatTokens(tokenStats.totalTokens)}</div>
                   <div className="stat-label">TOTAL TOKENS</div>
+                  <div className="stat-value">{formatTokens(tokenStats.totalTokens)}</div>
+                </div>
+                <div className="stat-card sessions">
+                  <div className="stat-label">SESSIONS LOGGED</div>
+                  <div className="stat-value">428</div>
+                </div>
+                <div className="stat-card quotes">
+                  <div className="stat-label">CURATED QUOTES</div>
+                  <div className="stat-value">{quotes.length}</div>
                 </div>
 
-                {/* By tool */}
-                {Object.entries(tokenStats.byTool).map(([tool, tokens]) => (
-                  <div key={tool} className="stat-card tool">
-                    <div
-                      className="stat-bar"
-                      style={{
-                        width: `${(tokens / tokenStats.totalTokens) * 100}%`,
-                        background: sourceColors[tool] || '#666',
-                      }}
-                    />
-                    <div className="stat-content">
-                      <span className="tool-name" style={{ color: sourceColors[tool] }}>
-                        {sourceIcons[tool]} {tool}
+                <div className="stat-card comparison">
+                  <span className="comparison-value">
+                    {comparison.value >= 1 ? comparison.value.toLocaleString() : comparison.value}
+                    <span className="comparison-unit"> {comparison.unit}</span>
+                  </span>
+                  <span className="comparison-metric">{comparison.metric}</span>
+                  <p className="comparison-desc">{comparison.description}</p>
+                </div>
+
+                <ul className="ledger">
+                  {Object.entries(tokenStats.byTool).map(([tool, tokens]) => (
+                    <li key={tool} className="stat-card tool">
+                      <span className="tool-name">{tool}</span>
+                      <span className="stat-bar-track">
+                        <span
+                          className="stat-bar"
+                          style={{
+                            width: `${(tokens / tokenStats.totalTokens) * 100}%`,
+                            background: sourceColors[tool.split(' ')[0]] || '#14130f',
+                          }}
+                        />
                       </span>
                       <span className="tool-value">{formatTokens(tokens)}</span>
-                    </div>
-                  </div>
-                ))}
-
-                {/* Witty comparison */}
-                <div className="stat-card comparison">
-                  <div className="stat-icon">
-                    <Sparkles size={20} />
-                  </div>
-                  <div className="comparison-content">
-                    <span className="comparison-value">
-                      {comparison.value >= 1 ? comparison.value.toLocaleString() : comparison.value}
-                      <span className="comparison-unit">{comparison.unit}</span>
-                    </span>
-                    <span className="comparison-metric">{comparison.metric}</span>
-                  </div>
-                  <div className="comparison-desc">{comparison.description}</div>
-                </div>
-
-                {/* Session count estimate */}
-                <div className="stat-card sessions">
-                  <div className="stat-icon">
-                    <Coffee size={20} />
-                  </div>
-                  <div className="stat-value">428</div>
-                  <div className="stat-label">SESSIONS LOGGED</div>
-                </div>
-
-                {/* Quote count */}
-                <div className="stat-card quotes">
-                  <div className="stat-icon">
-                    <Quote size={20} />
-                  </div>
-                  <div className="stat-value">{quotes.length}</div>
-                  <div className="stat-label">CURATED QUOTES</div>
-                </div>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </motion.div>
+            </motion.section>
           )}
         </AnimatePresence>
       </main>
 
-      {/* Footer */}
       <footer className="footer">
-        <div className="footer-left">
-          <span className="footer-text">Built with caffeine and hallucinations</span>
-        </div>
-        <div className="footer-right">
-          <a
-            href="https://nhadesign.xyz"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="footer-link"
-          >
-            NHADesign <ExternalLink size={12} />
-          </a>
-        </div>
+        <span className="footer-text">Built with caffeine and hallucinations</span>
+        <a
+          href="https://nhadesign.xyz"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="footer-link"
+        >
+          NHADesign <ExternalLink size={12} aria-hidden="true" />
+        </a>
       </footer>
 
-      {/* Time Machine Modal */}
       <TimeMachineModal
         quote={currentQuote}
         isOpen={timeMachineOpen}
