@@ -222,7 +222,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   gap: 0 32px;
-  align-items: end;
+  align-items: start;
   max-width: 1360px;
   margin-inline: auto;
 }
@@ -288,11 +288,11 @@
 }
 
 .quote-text.size-xl {
-  font-size: clamp(40px, 8.6vw, 148px);
+  font-size: clamp(36px, 6.6vw, 116px);
   line-height: 1.02;
 }
 .quote-text.size-l {
-  font-size: clamp(26px, 4.6vw, 78px);
+  font-size: clamp(24px, 3.9vw, 64px);
 }
 .quote-text.size-m {
   font-size: clamp(19px, 2.8vw, 42px);
@@ -307,6 +307,7 @@
 
 /* Plaque */
 .plaque {
+  margin: 0;
   background: var(--paper);
   border: 1px solid var(--ink);
   padding: 20px 20px 18px;
@@ -381,17 +382,22 @@
   content: '#';
 }
 
-/* Actions */
-.actions {
+.label-col {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 48px 48px minmax(0, 1fr);
   gap: 8px;
-  justify-content: flex-start;
-  max-width: 1360px;
-  margin-inline: auto;
-  width: 100%;
-  padding-top: 8px;
-  position: relative;
+}
+
+.actions .btn-primary,
+.actions .btn-context {
+  grid-column: 1 / -1;
 }
 
 .btn {
@@ -820,6 +826,16 @@
   }
 }
 
+@media (max-width: 639px) {
+  .rooms {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .room-tab {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 760px) {
   .masthead {
     padding-top: 20px;
@@ -863,12 +879,10 @@
     grid-row: 2;
   }
   .actions {
-    display: grid;
-    grid-template-columns: 48px 48px 1fr 1fr;
+    grid-template-columns: 48px 48px minmax(0, 1fr) minmax(0, 1fr);
   }
-  .actions .btn-primary {
-    grid-column: 1 / -1;
-    grid-row: 1;
+  .actions .btn-context {
+    grid-column: auto;
   }
   .actions .btn {
     padding: 0 8px;

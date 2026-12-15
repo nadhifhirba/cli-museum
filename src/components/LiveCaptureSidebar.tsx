@@ -175,7 +175,7 @@ function PendingQuoteCard({ quote, onImmortalize, onDiscard }: PendingQuoteCardP
     Claude: '#FF6B35',
     Gemini: '#4285F4',
     Kimi: '#00D9FF',
-    Codex: '#238636',
+    Codex: '#B4233C',
     User: '#22C55E',
   }
 

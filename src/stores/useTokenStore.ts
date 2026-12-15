@@ -37,7 +37,7 @@ const TOOL_COLORS: Record<string, string> = {
   Claude: '#FF6B35',
   Gemini: '#4285F4',
   Kimi: '#00D9FF',
-  Codex: '#238636',
+  Codex: '#B4233C',
   'Z.ai': '#A855F7',
   MiMo: '#F59E0B',
   OpenCode: '#F97316',

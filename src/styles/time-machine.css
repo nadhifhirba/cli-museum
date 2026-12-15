@@ -8,11 +8,10 @@
 .tm-modal {
   position: fixed;
   z-index: 61;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(920px, calc(100vw - 24px));
-  height: min(720px, calc(100vh - 24px));
+  inset: 0;
+  margin: auto;
+  width: min(880px, calc(100vw - 48px));
+  height: min(680px, calc(100vh - 48px));
   background: var(--paper);
   border: 1px solid var(--ink);
   display: flex;
@@ -24,24 +23,32 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 16px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--ink);
 }
 
 .tm-title {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
   gap: 4px 14px;
+  min-width: 0;
+}
+
+.tm-title h3 {
   font-family: var(--serif);
-  font-size: 30px;
-  line-height: 1.1;
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1;
+  margin: 0;
 }
 
 .tm-session-ref {
   font-family: var(--mono);
   font-size: 12px;
   color: var(--ink-soft);
+  overflow-wrap: anywhere;
 }
 
 .tm-close {
@@ -50,6 +57,7 @@
   flex: none;
   background: transparent;
   border: 1px solid var(--hairline);
+  color: var(--ink);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -60,103 +68,47 @@
   border-color: var(--ink);
 }
 
-.tm-tabs {
-  display: flex;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--hairline);
-  padding: 0 12px;
-}
-
-.tm-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 16px;
-  background: transparent;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  font-size: 13px;
-  cursor: pointer;
-  flex: none;
-}
-
-.tm-tab.active {
-  border-bottom-color: var(--ink);
-  font-weight: 600;
-}
-
 .tm-content {
   flex: 1;
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 20px;
 }
 
-.tm-loading,
-.tm-empty,
-.tm-empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  text-align: center;
-  padding: 56px 16px;
-  color: var(--ink-soft);
-}
-
-.tm-loading p,
-.tm-empty p,
-.tm-empty-state p {
-  font-family: var(--serif);
-  font-size: 26px;
-  color: var(--ink);
+.tm-transcript {
+  list-style: none;
   margin: 0;
-}
-
-.tm-empty span,
-.tm-empty-state span {
-  font-size: 12px;
-}
-
-.tm-spinner {
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--hairline);
-  border-top-color: var(--ink);
-  animation: spin 0.8s linear infinite;
-}
-
-.tm-transcript,
-.git-diff {
   background: var(--screen);
   color: var(--screen-ink);
-  padding: 16px 0;
+  padding: 12px 0;
   font-size: 13px;
   line-height: 1.6;
 }
 
-.git-diff {
-  padding: 16px;
-  margin: 12px 0 0;
-  overflow-x: auto;
-}
-
 .transcript-line {
-  display: flex;
-  gap: 16px;
-  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 32px 72px minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 16px;
 }
 
 .transcript-line.highlighted {
-  background: rgba(235, 231, 218, 0.16);
+  background: rgba(235, 231, 218, 0.14);
   box-shadow: inset 3px 0 0 #ff6b35;
 }
 
 .line-number {
   color: var(--screen-dim);
-  flex: none;
   font-variant-numeric: tabular-nums;
+}
+
+.line-speaker {
+  color: var(--screen-dim);
+  overflow-wrap: anywhere;
+}
+
+.transcript-line.highlighted .line-speaker {
+  color: var(--screen-ink);
 }
 
 .line-content {
@@ -164,37 +116,33 @@
   overflow-wrap: anywhere;
 }
 
-.file-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  border-bottom: 1px solid var(--hairline);
-  font-size: 13px;
-}
-
-.file-path {
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-
-.file-lang {
-  font-size: 11px;
+.tm-note {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
   color: var(--ink-soft);
+  margin: 12px 0 0;
 }
 
-.git-commit {
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-  font-size: 13px;
-}
-
-.git-hash {
-  font-family: var(--mono);
-}
-
-.tm-screenshot img {
-  max-width: 100%;
-  border: 8px solid var(--ink);
+@media (max-width: 639px) {
+  .tm-modal {
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    height: min(82vh, 680px);
+    border-width: 1px 0 0;
+  }
+  .tm-content {
+    padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
+  }
+  .transcript-line {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 2px 10px;
+  }
+  .line-number {
+    display: none;
+  }
+  .tm-title h3 {
+    font-size: 28px;
+  }
 }

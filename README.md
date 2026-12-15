@@ -15,7 +15,7 @@ A curated collection of memorable, witty, and insightful lines from CLI coding s
 
 - Dark mode first, always
 - Orange accent (#FF6B35) for energy
-- Geist Mono typography for that terminal feel
+- Sometype Mono for the terminal, Libre Caslon Condensed for the labels
 - CRT scanlines and grid overlays
 - Minimal, impactful UI
 

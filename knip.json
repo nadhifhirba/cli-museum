@@ -3,6 +3,6 @@
   "entry": ["src/test/**/*.test.ts"],
   "project": ["src/**/*.{ts,tsx}"],
   "ignore": [".husky/**"],
-  "ignoreDependencies": ["@fontsource/geist-mono", "lenis", "lint-staged"],
+  "ignoreDependencies": ["lenis", "lint-staged"],
   "rules": { "types": "off" }
 }

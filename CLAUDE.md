@@ -7,7 +7,7 @@ A curated museum of memorable quotes from CLI coding sessions across Claude, Gem
 ## Architecture Decisions
 
 - **Static Site**: No backend, deployable anywhere (Vercel, Netlify, GitHub Pages)
-- **Neo-Industrial Brutalism**: Dark mode first, orange accent (#FF6B35), Geist Mono typography
+- **Neo-Industrial Brutalism**: Dark mode first, orange accent (#FF6B35), Sometype Mono and Libre Caslon Condensed typography
 - **No External Fonts**: System fonts only for performance
 - **Client-Side State**: No state management library needed
 
@@ -73,5 +73,5 @@ docker-compose up
 --bg-primary: #0a0a0a;
 --accent-orange: #ff6b35;
 --text-primary: #ffffff;
---font-mono: 'Geist Mono', 'SF Mono', monospace;
+--font-mono: 'Sometype Mono', 'SF Mono', monospace;
 ```

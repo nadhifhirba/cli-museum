@@ -64,7 +64,7 @@ interface TokenStats {
 
 - Dark mode first (#0a0a0a)
 - Orange accent (#FF6B35)
-- Geist Mono typography
+- Sometype Mono and Libre Caslon Condensed typography
 - CRT scanlines + grid overlay
 - High contrast, minimal decoration
 

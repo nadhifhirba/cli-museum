@@ -8,8 +8,8 @@
   --screen: #14130f;
   --screen-ink: #ebe7da;
   --screen-dim: #a49f90;
-  --serif: 'Instrument Serif', 'Times New Roman', serif;
-  --mono: 'Geist Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+  --serif: 'Libre Caslon Condensed Variable', 'Times New Roman', serif;
+  --mono: 'Sometype Mono', ui-monospace, 'SF Mono', Consolas, monospace;
   --focus: #14130f;
 }
 

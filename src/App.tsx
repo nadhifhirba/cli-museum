@@ -28,7 +28,7 @@ const sourceColors: Record<string, string> = {
   Claude: '#FF6B35',
   Gemini: '#4285F4',
   Kimi: '#00D9FF',
-  Codex: '#238636',
+  Codex: '#B4233C',
   Antigravity: '#A855F7',
   OpenCode: '#F59E0B',
   User: '#22C55E',
@@ -341,7 +341,7 @@ function App() {
               ) : (
                 <div className="quote-container hang">
                   <div className="light-pool" aria-hidden="true" />
-                  <figure className={`frame-wrap ${isRefreshing ? 'is-changing' : ''}`}>
+                  <div className={`frame-wrap ${isRefreshing ? 'is-changing' : ''}`}>
                     <div className="frame">
                       <div className="mat">
                         <div className="screen">
@@ -358,98 +358,94 @@ function App() {
                       </div>
                     </div>
 
-                    <figcaption className="plaque">
-                      <p className="accession">{accession}</p>
-                      <div className="source-badge">
-                        <span className="source-swatch" style={{ background: swatch }} />
-                        <span>{currentQuote.source}</span>
+                    <div className="label-col">
+                      <section className="plaque" aria-label="Label">
+                        <p className="accession">{accession}</p>
+                        <div className="source-badge">
+                          <span className="source-swatch" style={{ background: swatch }} />
+                          <span>{currentQuote.source}</span>
+                        </div>
+                        <dl className="plaque-data">
+                          <div>
+                            <dt>Date</dt>
+                            <dd className="date-badge">{currentQuote.date}</dd>
+                          </div>
+                          <div>
+                            <dt>Est. tokens</dt>
+                            <dd>{estimateTokens(currentQuote)}</dd>
+                          </div>
+                        </dl>
+                        <p className="curator">{currentQuote.context}</p>
+                        <p className="tags">
+                          {currentQuote.tags.slice(0, 3).map((tag) => (
+                            <span key={tag} className="tag">
+                              {tag}
+                            </span>
+                          ))}
+                        </p>
+                      </section>
+
+                      <div className="actions">
+                        <button
+                          className="btn btn-primary"
+                          onClick={refreshQuote}
+                          disabled={isRefreshing || walk.length === 0}
+                          aria-label="Random quote — press Space"
+                        >
+                          <RefreshCw
+                            size={18}
+                            className={isRefreshing ? 'spinning' : ''}
+                            aria-hidden="true"
+                          />
+                          <span>RANDOM</span>
+                          <kbd className="kbd" aria-hidden="true">
+                            SPACE
+                          </kbd>
+                        </button>
+                        <button
+                          className="btn btn-icon"
+                          onClick={() => step(-1)}
+                          aria-label="Previous work"
+                          disabled={walk.length < 2}
+                        >
+                          <ChevronLeft size={18} aria-hidden="true" />
+                        </button>
+                        <button
+                          className="btn btn-icon"
+                          onClick={() => step(1)}
+                          aria-label="Next work"
+                          disabled={walk.length < 2}
+                        >
+                          <ChevronRight size={18} aria-hidden="true" />
+                        </button>
+                        <button
+                          className="btn btn-secondary"
+                          onClick={copyQuote}
+                          aria-label={
+                            copied ? 'Quote copied to clipboard' : 'Copy quote to clipboard'
+                          }
+                          aria-live="polite"
+                        >
+                          {copied ? (
+                            <Check size={18} aria-hidden="true" />
+                          ) : (
+                            <Copy size={18} aria-hidden="true" />
+                          )}
+                          <span>{copied ? 'COPIED' : 'COPY'}</span>
+                        </button>
+                        <button
+                          className="btn btn-secondary btn-context"
+                          onClick={() => setTimeMachineOpen(true)}
+                          aria-label="Show the session this quote came from"
+                        >
+                          <Clock size={18} aria-hidden="true" />
+                          <span>CONTEXT</span>
+                        </button>
                       </div>
-                      <dl className="plaque-data">
-                        <div>
-                          <dt>Date</dt>
-                          <dd className="date-badge">{currentQuote.date}</dd>
-                        </div>
-                        <div>
-                          <dt>Est. tokens</dt>
-                          <dd>{estimateTokens(currentQuote)}</dd>
-                        </div>
-                      </dl>
-                      <p className="curator">{currentQuote.context}</p>
-                      <p className="tags">
-                        {currentQuote.tags.slice(0, 3).map((tag) => (
-                          <span key={tag} className="tag">
-                            {tag}
-                          </span>
-                        ))}
-                      </p>
-                    </figcaption>
-                  </figure>
+                    </div>
+                  </div>
                 </div>
               )}
-
-              <motion.div
-                className="actions"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.2 }}
-              >
-                <button
-                  className="btn btn-icon"
-                  onClick={() => step(-1)}
-                  aria-label="Previous work"
-                  disabled={walk.length < 2}
-                >
-                  <ChevronLeft size={18} aria-hidden="true" />
-                </button>
-                <button
-                  className="btn btn-icon"
-                  onClick={() => step(1)}
-                  aria-label="Next work"
-                  disabled={walk.length < 2}
-                >
-                  <ChevronRight size={18} aria-hidden="true" />
-                </button>
-                <button
-                  className="btn btn-primary"
-                  onClick={refreshQuote}
-                  disabled={isRefreshing || walk.length === 0}
-                  aria-label="Random quote — press Space"
-                >
-                  <RefreshCw
-                    size={18}
-                    className={isRefreshing ? 'spinning' : ''}
-                    aria-hidden="true"
-                  />
-                  <span>RANDOM QUOTE</span>
-                  <kbd className="kbd" aria-hidden="true">
-                    SPACE
-                  </kbd>
-                </button>
-
-                <button
-                  className="btn btn-secondary"
-                  onClick={copyQuote}
-                  aria-label={copied ? 'Quote copied to clipboard' : 'Copy quote to clipboard'}
-                  aria-live="polite"
-                >
-                  {copied ? (
-                    <Check size={18} aria-hidden="true" />
-                  ) : (
-                    <Copy size={18} aria-hidden="true" />
-                  )}
-                  <span>{copied ? 'COPIED' : 'COPY'}</span>
-                </button>
-
-                <button
-                  className="btn btn-secondary"
-                  onClick={() => setTimeMachineOpen(true)}
-                  aria-label="View context in Time Machine"
-                  title="View full session context"
-                >
-                  <Clock size={18} aria-hidden="true" />
-                  <span>CONTEXT</span>
-                </button>
-              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>

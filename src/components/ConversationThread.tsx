@@ -21,7 +21,7 @@ const TOOL_OPTIONS: Array<{ id: AIResponse['respondingAs']; label: string; color
   { id: 'Claude', label: 'Claude', color: '#FF6B35' },
   { id: 'Gemini', label: 'Gemini', color: '#4285F4' },
   { id: 'Kimi', label: 'Kimi', color: '#00D9FF' },
-  { id: 'Codex', label: 'Codex', color: '#238636' },
+  { id: 'Codex', label: 'Codex', color: '#B4233C' },
 ]
 
 export function ConversationThread({ quote }: ConversationThreadProps) {
@@ -163,7 +163,7 @@ function getSourceColor(source: string): string {
     Claude: '#FF6B35',
     Gemini: '#4285F4',
     Kimi: '#00D9FF',
-    Codex: '#238636',
+    Codex: '#B4233C',
     User: '#22C55E',
     'Z.ai': '#A855F7',
   }
