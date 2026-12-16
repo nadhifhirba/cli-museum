@@ -78,9 +78,9 @@
 .tm-transcript {
   list-style: none;
   margin: 0;
-  background: var(--screen);
-  color: var(--screen-ink);
-  padding: 12px 0;
+  color: var(--ink);
+  padding: 0;
+  border-top: 1px solid var(--hairline);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -89,26 +89,27 @@
   display: grid;
   grid-template-columns: 32px 72px minmax(0, 1fr);
   gap: 12px;
-  padding: 6px 16px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--hairline);
 }
 
 .transcript-line.highlighted {
-  background: rgba(235, 231, 218, 0.14);
-  box-shadow: inset 3px 0 0 #ff6b35;
+  background: var(--wall-lit);
+  box-shadow: inset 3px 0 0 var(--ink);
 }
 
 .line-number {
-  color: var(--screen-dim);
+  color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
 
 .line-speaker {
-  color: var(--screen-dim);
+  color: var(--ink-soft);
   overflow-wrap: anywhere;
 }
 
 .transcript-line.highlighted .line-speaker {
-  color: var(--screen-ink);
+  color: var(--ink);
 }
 
 .line-content {
