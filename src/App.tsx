@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { motion } from 'framer-motion'
 import {
   RefreshCw,
   Quote,
@@ -16,33 +16,13 @@ import {
 } from 'lucide-react'
 import { useQuoteStore, useViewStore, useTokenStore } from './stores'
 import { formatTokens, tokenStats } from './data/quotes'
+import { sourceColors, colorFor } from './data/colors'
 import { LiveCaptureSidebar } from './components/LiveCaptureSidebar'
 import { TokenFlowCanvas } from './components/TokenFlowCanvas'
 import { ConversationThread } from './components/ConversationThread'
 import { TimeMachineModal } from './components/TimeMachineModal'
 import type { Quote as QuoteType } from './types'
 import './App.css'
-
-// Source color mapping
-const sourceColors: Record<string, string> = {
-  Claude: '#FF6B35',
-  Gemini: '#4285F4',
-  Kimi: '#00D9FF',
-  Codex: '#B4233C',
-  Antigravity: '#A855F7',
-  OpenCode: '#F59E0B',
-  User: '#22C55E',
-  'Z.ai': '#3D4F5C',
-  MiMo: '#5B6B2F',
-  OpenRouter: '#10B981',
-  Cursor: '#6366F1',
-  'Factory AI': '#EC4899',
-}
-
-const colorFor = (name: string) => {
-  const key = Object.keys(sourceColors).find((k) => name === k || name.startsWith(`${k} `))
-  return key ? sourceColors[key] : '#14130f'
-}
 
 const ROOM_LABELS: Record<string, { name: string; text: string }> = {
   User: {
@@ -107,6 +87,7 @@ function App() {
     []
   )
   const [timeMachineOpen, setTimeMachineOpen] = useState(false)
+  const contextButton = useRef<HTMLButtonElement>(null)
 
   const rooms = useMemo(() => {
     const map = new Map<string, QuoteType[]>()
@@ -211,7 +192,7 @@ function App() {
 
         <nav className="feature-toolbar" aria-label="Galleries">
           <button
-            className={view.current === 'museum' && !statsVisible ? 'active' : ''}
+            className={view.current === 'museum' && !statsVisible && !sidebarOpen ? 'active' : ''}
             onClick={() => {
               setStatsVisible(false)
               navigateTo('museum')
@@ -224,13 +205,14 @@ function App() {
           <button
             className={sidebarOpen ? 'active' : ''}
             onClick={() => setSidebarOpen(true)}
+            aria-pressed={sidebarOpen}
             title="Live Capture (⌘K)"
           >
             <Radio size={14} aria-hidden="true" />
             <span>LIVE</span>
           </button>
           <button
-            className={view.current === 'tokens' && !statsVisible ? 'active' : ''}
+            className={view.current === 'tokens' && !statsVisible && !sidebarOpen ? 'active' : ''}
             onClick={() => {
               setStatsVisible(false)
               navigateTo('tokens')
@@ -241,7 +223,9 @@ function App() {
             <span>FLOW</span>
           </button>
           <button
-            className={view.current === 'conversations' && !statsVisible ? 'active' : ''}
+            className={
+              view.current === 'conversations' && !statsVisible && !sidebarOpen ? 'active' : ''
+            }
             onClick={() => {
               setStatsVisible(false)
               navigateTo('conversations')
@@ -252,7 +236,7 @@ function App() {
             <span>THREADS</span>
           </button>
           <button
-            className={`stats-btn ${statsVisible ? 'active' : ''}`}
+            className={`stats-btn ${statsVisible && !sidebarOpen ? 'active' : ''}`}
             onClick={() => setStatsVisible(!statsVisible)}
             title="Collection ledger"
             aria-pressed={statsVisible}
@@ -296,17 +280,16 @@ function App() {
           </div>
         )}
 
-        <AnimatePresence mode="wait">
+        <>
           {statsVisible ? (
             <motion.section
               id="stats-panel"
               className="stats-panel"
               aria-label="Collection ledger"
               key="stats"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15 }}
             >
               <h2 className="ledger-title">Collection ledger</h2>
               <div className="stats-grid">
@@ -355,10 +338,9 @@ function App() {
             <motion.div
               key="tokens"
               className="view-panel"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15 }}
             >
               <div className="view-head">
                 <h2>Token Burn</h2>
@@ -370,10 +352,9 @@ function App() {
             <motion.div
               key="conversations"
               className="view-panel"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15 }}
             >
               <div className="view-head">
                 <h2>Quote Conversations</h2>
@@ -385,10 +366,9 @@ function App() {
             <motion.div
               key="museum"
               className="gallery"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15 }}
             >
               {roomInfo && (
                 <aside className="wall-label">
@@ -504,6 +484,7 @@ function App() {
                           <span>{copied ? 'COPIED' : 'COPY'}</span>
                         </button>
                         <button
+                          ref={contextButton}
                           className="btn btn-secondary btn-context"
                           onClick={() => setTimeMachineOpen(true)}
                           aria-label="Show the session this quote came from"
@@ -518,7 +499,7 @@ function App() {
               )}
             </motion.div>
           )}
-        </AnimatePresence>
+        </>
       </main>
 
       <footer className="footer">
@@ -537,6 +518,7 @@ function App() {
         quote={currentQuote}
         isOpen={timeMachineOpen}
         onClose={() => setTimeMachineOpen(false)}
+        returnFocus={contextButton}
       />
     </div>
   )

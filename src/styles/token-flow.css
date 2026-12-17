@@ -1,6 +1,5 @@
 .token-flow-container {
   width: 100%;
-  max-width: 1000px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -59,10 +58,16 @@
   background: rgba(235, 231, 218, 0.3);
 }
 
+.canvas-stage {
+  position: relative;
+}
+
 .tool-legend {
+  list-style: none;
+  margin: 0;
   position: absolute;
-  right: 16px;
-  bottom: 16px;
+  right: 56px;
+  bottom: 56px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -148,6 +153,11 @@
     margin-inline: 12px;
   }
   .tool-legend {
-    display: none;
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 16px;
+    margin: 0 12px;
+    padding: 12px;
   }
 }

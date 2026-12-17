@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useQuoteStore } from '../stores'
@@ -8,12 +8,15 @@ interface TimeMachineModalProps {
   quote: Quote
   isOpen: boolean
   onClose: () => void
+  returnFocus?: RefObject<HTMLElement | null>
 }
 
 const SHEET_QUERY = '(max-width: 639px)'
 
-export function TimeMachineModal({ quote, isOpen, onClose }: TimeMachineModalProps) {
+export function TimeMachineModal({ quote, isOpen, onClose, returnFocus }: TimeMachineModalProps) {
   const { quotes } = useQuoteStore()
+  const closeButton = useRef<HTMLButtonElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
 
   const lines = useMemo(
     () => quotes.filter((q) => q.sessionRef === quote.sessionRef),
@@ -22,12 +25,36 @@ export function TimeMachineModal({ quote, isOpen, onClose }: TimeMachineModalPro
 
   useEffect(() => {
     if (!isOpen) return
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+    const opener = returnFocus?.current ?? (document.activeElement as HTMLElement | null)
+    closeButton.current?.focus()
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        onClose()
+        return
+      }
+      if (e.key === 'Tab' && panel.current) {
+        const items = panel.current.querySelectorAll<HTMLElement>(
+          'button, [href], [tabindex]:not([tabindex="-1"])'
+        )
+        if (items.length === 0) return
+        const first = items[0]
+        const last = items[items.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     }
-    window.addEventListener('keydown', handleEsc)
-    return () => window.removeEventListener('keydown', handleEsc)
-  }, [isOpen, onClose])
+    window.addEventListener('keydown', handleKey, true)
+    return () => {
+      window.removeEventListener('keydown', handleKey, true)
+      opener?.focus()
+    }
+  }, [isOpen, onClose, returnFocus])
 
   const sheet = typeof window !== 'undefined' && window.matchMedia(SHEET_QUERY).matches
   const from = sheet ? { y: '100%' } : { opacity: 0, y: 16 }
@@ -48,6 +75,7 @@ export function TimeMachineModal({ quote, isOpen, onClose }: TimeMachineModalPro
 
           <motion.div
             key="panel"
+            ref={panel}
             className="tm-modal"
             role="dialog"
             aria-modal="true"
@@ -55,14 +83,16 @@ export function TimeMachineModal({ quote, isOpen, onClose }: TimeMachineModalPro
             initial={from}
             animate={to}
             exit={from}
-            transition={{ type: 'spring', damping: 30, stiffness: 320 }}
+            transition={
+              sheet ? { type: 'spring', damping: 30, stiffness: 320 } : { duration: 0.15 }
+            }
           >
             <div className="tm-header">
               <div className="tm-title">
                 <h3 id="tm-title">In context</h3>
                 <span className="tm-session-ref">{quote.sessionRef}</span>
               </div>
-              <button className="tm-close" onClick={onClose} aria-label="Close">
+              <button ref={closeButton} className="tm-close" onClick={onClose} aria-label="Close">
                 <X size={20} aria-hidden="true" />
               </button>
             </div>

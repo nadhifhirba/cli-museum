@@ -3,25 +3,11 @@ import { useEffect, useRef, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { Play, Pause, Settings2 } from 'lucide-react'
 import { useTokenStore } from '../stores'
+import { colorFor, shortName } from '../data/colors'
 
 // Canvas dimensions
 const CANVAS_WIDTH = 900
 const CANVAS_HEIGHT = 400
-
-// Tool colors
-const toolColors: Record<string, string> = {
-  Claude: '#FF6B35',
-  Gemini: '#4285F4',
-  Kimi: '#00D9FF',
-  Codex: '#B4233C',
-  'Z.ai': '#A855F7',
-  MiMo: '#F59E0B',
-  OpenCode: '#F97316',
-  OpenRouter: '#10B981',
-  Cursor: '#6366F1',
-  Copilot: '#8B5CF6',
-  'Factory AI': '#EC4899',
-}
 
 interface Particle {
   id: string
@@ -101,7 +87,7 @@ export function TokenFlowCanvas() {
         if (particle.y > CANVAS_HEIGHT) particle.y = 0
 
         // Draw particle
-        ctx.fillStyle = toolColors[particle.tool] || '#888'
+        ctx.fillStyle = colorFor(particle.tool, '#888')
         ctx.globalAlpha = particle.alpha
         ctx.fillRect(particle.x, particle.y, particle.size * 2, particle.size * 2)
       })
@@ -126,6 +112,8 @@ export function TokenFlowCanvas() {
     return () => cancelAnimationFrame(animationRef.current)
   }, [isAnimating, animate])
 
+  const legendRows = [...flowData].sort((a, b) => b.totalTokens - a.totalTokens)
+
   // Calculate burn rate
   const monthlyBurn = 133 // USD
   const dailyBurn = monthlyBurn / 30
@@ -133,44 +121,48 @@ export function TokenFlowCanvas() {
   return (
     <div className="token-flow-container">
       {/* Canvas */}
-      <div className="canvas-wrapper">
-        <canvas
-          ref={canvasRef}
-          width={CANVAS_WIDTH}
-          height={CANVAS_HEIGHT}
-          className="token-canvas"
-        />
+      <div className="canvas-stage">
+        <div className="canvas-wrapper">
+          <canvas
+            ref={canvasRef}
+            width={CANVAS_WIDTH}
+            height={CANVAS_HEIGHT}
+            className="token-canvas"
+          />
 
-        {/* Cost Overlay */}
-        {showCostOverlay && (
-          <motion.div
-            className="cost-overlay"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-          >
-            <div className="cost-item">
-              <span className="cost-label">Monthly Burn</span>
-              <span className="cost-value">${monthlyBurn}</span>
-            </div>
-            <div className="cost-divider" />
-            <div className="cost-item">
-              <span className="cost-label">Daily Average</span>
-              <span className="cost-value">${dailyBurn.toFixed(2)}</span>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Legend */}
-        <div className="tool-legend">
-          {flowData.slice(0, 6).map((tool) => (
-            <div key={tool.tool} className="legend-item">
-              <span className="legend-dot" style={{ backgroundColor: toolColors[tool.tool] }} />
-              <span className="legend-name">{tool.tool}</span>
-              <span className="legend-value">{(tool.totalTokens / 1_000_000).toFixed(0)}M</span>
-            </div>
-          ))}
+          {/* Cost Overlay */}
+          {showCostOverlay && (
+            <motion.div
+              className="cost-overlay"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+            >
+              <div className="cost-item">
+                <span className="cost-label">Monthly Burn</span>
+                <span className="cost-value">${monthlyBurn}</span>
+              </div>
+              <div className="cost-divider" />
+              <div className="cost-item">
+                <span className="cost-label">Daily Average</span>
+                <span className="cost-value">${dailyBurn.toFixed(2)}</span>
+              </div>
+            </motion.div>
+          )}
         </div>
+
+        <ul className="tool-legend" aria-label="Tokens by tool">
+          {legendRows.map((tool) => (
+            <li key={tool.tool} className="legend-item">
+              <span
+                className="legend-dot"
+                style={{ backgroundColor: colorFor(tool.tool, '#888') }}
+              />
+              <span className="legend-name">{shortName(tool.tool)}</span>
+              <span className="legend-value">{(tool.totalTokens / 1_000_000).toFixed(0)}M</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* Controls */}

@@ -61,22 +61,24 @@ export const useQuoteStore = create<QuoteState>()(
         const cached = get().sessions.get(sessionRef)
         if (cached) return cached
 
-        // Try to load from Obsidian vault (implemented in service layer)
-        try {
-          const { getSessionFromVault } = await import('../services/obsidianConnector')
-          const session = await getSessionFromVault(sessionRef)
+        const lines = get().quotes.filter((q) => q.sessionRef === sessionRef)
+        if (lines.length === 0) return null
 
-          if (session) {
-            set((state) => ({
-              sessions: new Map(state.sessions).set(sessionRef, session),
-            }))
-            return session
-          }
-        } catch (error) {
-          console.warn(`Failed to load session ${sessionRef}:`, error)
+        const dates = lines.map((q) => q.date).sort()
+        const session: Session = {
+          id: sessionRef,
+          tool: lines[0].source,
+          startTime: new Date(dates[0]),
+          endTime: new Date(dates[dates.length - 1]),
+          transcript: lines.map((q) => `${q.source}: ${q.text}`).join('\n'),
+          fileSnapshots: [],
+          gitHead: '',
+          quotes: lines.map((q) => q.id),
         }
-
-        return null
+        set((state) => ({
+          sessions: new Map(state.sessions).set(sessionRef, session),
+        }))
+        return session
       },
 
       getSession: (sessionRef) => get().sessions.get(sessionRef),
