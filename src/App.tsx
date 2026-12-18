@@ -192,11 +192,8 @@ function App() {
 
         <nav className="feature-toolbar" aria-label="Galleries">
           <button
-            className={view.current === 'museum' && !statsVisible && !sidebarOpen ? 'active' : ''}
-            onClick={() => {
-              setStatsVisible(false)
-              navigateTo('museum')
-            }}
+            className={view.current === 'museum' && !sidebarOpen ? 'active' : ''}
+            onClick={() => navigateTo('museum')}
             title="Museum View"
           >
             <Quote size={14} aria-hidden="true" />
@@ -212,24 +209,16 @@ function App() {
             <span>LIVE</span>
           </button>
           <button
-            className={view.current === 'tokens' && !statsVisible && !sidebarOpen ? 'active' : ''}
-            onClick={() => {
-              setStatsVisible(false)
-              navigateTo('tokens')
-            }}
+            className={view.current === 'tokens' && !sidebarOpen ? 'active' : ''}
+            onClick={() => navigateTo('tokens')}
             title="Token Flow"
           >
             <Activity size={14} aria-hidden="true" />
             <span>FLOW</span>
           </button>
           <button
-            className={
-              view.current === 'conversations' && !statsVisible && !sidebarOpen ? 'active' : ''
-            }
-            onClick={() => {
-              setStatsVisible(false)
-              navigateTo('conversations')
-            }}
+            className={view.current === 'conversations' && !sidebarOpen ? 'active' : ''}
+            onClick={() => navigateTo('conversations')}
             title="Conversations"
           >
             <MessageCircle size={14} aria-hidden="true" />
@@ -239,7 +228,8 @@ function App() {
             className={`stats-btn ${statsVisible && !sidebarOpen ? 'active' : ''}`}
             onClick={() => setStatsVisible(!statsVisible)}
             title="Collection ledger"
-            aria-pressed={statsVisible}
+            aria-expanded={statsVisible}
+            aria-controls="stats-panel"
           >
             <Cpu size={14} aria-hidden="true" />
             <span>STATS</span>
@@ -250,7 +240,7 @@ function App() {
       <LiveCaptureSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <main id="main-content" className="main" role="main" aria-live="polite" aria-atomic="true">
-        {view.current === 'museum' && !statsVisible && (
+        {view.current === 'museum' && (
           <div className="rooms" role="group" aria-label="Rooms">
             <button
               className={`room-tab ${room === 'all' ? 'active' : ''}`}
@@ -281,60 +271,7 @@ function App() {
         )}
 
         <>
-          {statsVisible ? (
-            <motion.section
-              id="stats-panel"
-              className="stats-panel"
-              aria-label="Collection ledger"
-              key="stats"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.15 }}
-            >
-              <h2 className="ledger-title">Collection ledger</h2>
-              <div className="stats-grid">
-                <div className="stat-card total">
-                  <div className="stat-label">TOTAL TOKENS</div>
-                  <div className="stat-value">{formatTokens(tokenStats.totalTokens)}</div>
-                </div>
-                <div className="stat-card sessions">
-                  <div className="stat-label">SESSIONS LOGGED</div>
-                  <div className="stat-value">428</div>
-                </div>
-                <div className="stat-card quotes">
-                  <div className="stat-label">CURATED QUOTES</div>
-                  <div className="stat-value">{quotes.length}</div>
-                </div>
-
-                <div className="stat-card comparison">
-                  <span className="comparison-value">
-                    {comparison.value >= 1 ? comparison.value.toLocaleString() : comparison.value}
-                    <span className="comparison-unit"> {comparison.unit}</span>
-                  </span>
-                  <span className="comparison-metric">{comparison.metric}</span>
-                  <p className="comparison-desc">{comparison.description}</p>
-                </div>
-
-                <ul className="ledger">
-                  {ledgerRows.map(([tool, tokens]) => (
-                    <li key={tool} className="stat-card tool">
-                      <span className="tool-name">{tool}</span>
-                      <span className="stat-bar-track">
-                        <span
-                          className="stat-bar"
-                          style={{
-                            width: `${(tokens / tokenStats.totalTokens) * 100}%`,
-                            background: colorFor(tool),
-                          }}
-                        />
-                      </span>
-                      <span className="tool-value">{formatTokens(tokens)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </motion.section>
-          ) : view.current === 'tokens' ? (
+          {view.current === 'tokens' ? (
             <motion.div
               key="tokens"
               className="view-panel"
@@ -500,6 +437,60 @@ function App() {
             </motion.div>
           )}
         </>
+
+        {statsVisible && (
+          <motion.section
+            id="stats-panel"
+            className="stats-panel"
+            aria-label="Collection ledger"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
+          >
+            <h2 className="ledger-title">Collection ledger</h2>
+            <div className="stats-grid">
+              <div className="stat-card total">
+                <div className="stat-label">TOTAL TOKENS</div>
+                <div className="stat-value">{formatTokens(tokenStats.totalTokens)}</div>
+              </div>
+              <div className="stat-card sessions">
+                <div className="stat-label">SESSIONS LOGGED</div>
+                <div className="stat-value">428</div>
+              </div>
+              <div className="stat-card quotes">
+                <div className="stat-label">CURATED QUOTES</div>
+                <div className="stat-value">{quotes.length}</div>
+              </div>
+
+              <div className="stat-card comparison">
+                <span className="comparison-value">
+                  {comparison.value >= 1 ? comparison.value.toLocaleString() : comparison.value}
+                  <span className="comparison-unit"> {comparison.unit}</span>
+                </span>
+                <span className="comparison-metric">{comparison.metric}</span>
+                <p className="comparison-desc">{comparison.description}</p>
+              </div>
+
+              <ul className="ledger">
+                {ledgerRows.map(([tool, tokens]) => (
+                  <li key={tool} className="stat-card tool">
+                    <span className="tool-name">{tool}</span>
+                    <span className="stat-bar-track">
+                      <span
+                        className="stat-bar"
+                        style={{
+                          width: `${(tokens / tokenStats.totalTokens) * 100}%`,
+                          background: colorFor(tool),
+                        }}
+                      />
+                    </span>
+                    <span className="tool-value">{formatTokens(tokens)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </motion.section>
+        )}
       </main>
 
       <footer className="footer">

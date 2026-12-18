@@ -267,7 +267,7 @@
   align-items: center;
   margin: 0;
   padding: clamp(20px, 3.4vw, 56px);
-  font-family: var(--mono);
+  font-family: var(--quote);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -276,11 +276,11 @@
 }
 
 .quote-text.size-xl {
-  font-size: clamp(36px, 6.6vw, 116px);
+  font-size: clamp(40px, 8.6vw, 148px);
   line-height: 1.02;
 }
 .quote-text.size-l {
-  font-size: clamp(24px, 3.9vw, 64px);
+  font-size: clamp(26px, 4.6vw, 78px);
 }
 .quote-text.size-m {
   font-size: clamp(19px, 2.8vw, 42px);
@@ -489,7 +489,9 @@
 
 /* Ledger */
 .stats-panel {
-  padding-top: 8px;
+  overflow: hidden;
+  margin-top: 40px;
+  border-top: 1px solid var(--ink);
 }
 
 .ledger-title {
@@ -828,24 +830,21 @@
     gap: 8px;
   }
   .feature-toolbar {
-    width: calc(100% + 12px);
+    width: 100%;
+    overflow-x: auto;
     flex-wrap: nowrap;
-    justify-content: space-between;
     margin-inline: -6px;
   }
   .feature-toolbar button {
-    padding: 0 6px;
+    padding: 0 10px;
     flex: none;
-  }
-  .feature-toolbar button svg {
-    display: none;
   }
   .frame-wrap {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px 0;
   }
-  .label-col .actions {
-    order: -1;
+  .plaque {
+    margin-top: -4px;
   }
   .quote-container.hang {
     padding-top: 20px;
