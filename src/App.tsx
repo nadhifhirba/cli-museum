@@ -17,6 +17,7 @@ import {
 import { useQuoteStore, useViewStore, useTokenStore } from './stores'
 import { formatTokens, tokenStats } from './data/quotes'
 import { sourceColors, colorFor } from './data/colors'
+import { sessionLabel, toolLabel } from './data/labels'
 import { LiveCaptureSidebar } from './components/LiveCaptureSidebar'
 import { TokenFlowCanvas } from './components/TokenFlowCanvas'
 import { ConversationThread } from './components/ConversationThread'
@@ -86,6 +87,7 @@ function App() {
     () => Object.entries(tokenStats.byTool).sort((a, b) => b[1] - a[1]),
     []
   )
+  const ledgerMax = ledgerRows[0]?.[1] ?? 1
   const [timeMachineOpen, setTimeMachineOpen] = useState(false)
   const contextButton = useRef<HTMLButtonElement>(null)
 
@@ -192,7 +194,7 @@ function App() {
 
         <nav className="feature-toolbar" aria-label="Galleries">
           <button
-            className={view.current === 'museum' && !sidebarOpen ? 'active' : ''}
+            className={view.current === 'museum' && !sidebarOpen && !statsVisible ? 'active' : ''}
             onClick={() => navigateTo('museum')}
             title="Museum View"
           >
@@ -333,7 +335,7 @@ function App() {
                       <div className="mat">
                         <div className="screen">
                           <div className="screen-bar">
-                            <span>{currentQuote.sessionRef}</span>
+                            <span>{sessionLabel(currentQuote.sessionRef)}</span>
                             <span>
                               {position + 1} / {walk.length}
                             </span>
@@ -468,18 +470,20 @@ function App() {
                   <span className="comparison-unit"> {comparison.unit}</span>
                 </span>
                 <span className="comparison-metric">{comparison.metric}</span>
-                <p className="comparison-desc">{comparison.description}</p>
+                {comparison.description && (
+                  <p className="comparison-desc">{comparison.description}</p>
+                )}
               </div>
 
               <ul className="ledger">
                 {ledgerRows.map(([tool, tokens]) => (
                   <li key={tool} className="stat-card tool">
-                    <span className="tool-name">{tool}</span>
+                    <span className="tool-name">{toolLabel(tool)}</span>
                     <span className="stat-bar-track">
                       <span
                         className="stat-bar"
                         style={{
-                          width: `${(tokens / tokenStats.totalTokens) * 100}%`,
+                          width: `${(tokens / ledgerMax) * 100}%`,
                           background: colorFor(tool),
                         }}
                       />

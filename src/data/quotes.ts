@@ -940,7 +940,7 @@ export const tokenStats: LegacyTokenStats = {
       metric: 'Monthly Subscription Cost',
       value: 133,
       unit: 'USD',
-      description: '$133/month in AI tools',
+      description: '',
     },
     {
       metric: 'MiMo 2-Day Burn',
