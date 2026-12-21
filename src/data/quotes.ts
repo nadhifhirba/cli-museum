@@ -870,7 +870,7 @@ export const tokenStats: LegacyTokenStats = {
     'OpenRouter (Free models)': 175000000,
     'Z.ai ($10 via Claude)': 92000000,
     'Claude (native)': 85000000,
-    'Kimi Allegreto ($39)': 55000000,
+    'Kimi Allegretto ($39)': 55000000,
     'OpenCode Go ($10)': 48000000,
     'Cursor Pro ($20)': 38000000,
     'GitHub Copilot Pro ($10)': 25000000,
@@ -977,7 +977,8 @@ export const tokenStats: LegacyTokenStats = {
 
 export const getRandomQuote = (): LegacyQuote => quotes[Math.floor(Math.random() * quotes.length)]
 export const formatTokens = (n: number): string => {
-  if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M`
+  if (n >= 1000000)
+    return `${(n / 1000000).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`
   if (n >= 1000) return `${(n / 1000).toFixed(1)}K`
   return n.toLocaleString()
 }

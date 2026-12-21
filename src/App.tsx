@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import type { CSSProperties } from 'react'
 import { motion } from 'framer-motion'
 import {
   RefreshCw,
@@ -88,6 +89,11 @@ function App() {
     []
   )
   const ledgerMax = ledgerRows[0]?.[1] ?? 1
+  const ledgerTotal = useMemo(
+    () => ledgerRows.reduce((sum, [, tokens]) => sum + tokens, 0),
+    [ledgerRows]
+  )
+  const statsPanel = useRef<HTMLElement>(null)
   const [timeMachineOpen, setTimeMachineOpen] = useState(false)
   const contextButton = useRef<HTMLButtonElement>(null)
 
@@ -168,6 +174,12 @@ function App() {
     simulateFlow()
   }, [simulateFlow])
 
+  useEffect(() => {
+    if (!statsVisible) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    statsPanel.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  }, [statsVisible])
+
   const globalIndex = Math.max(
     0,
     quotes.findIndex((q) => q.id === currentQuote.id)
@@ -179,6 +191,10 @@ function App() {
     ? (ROOM_LABELS[activeRoom.source] ?? { name: `${activeRoom.source} Room`, text: '' })
     : null
   const dates = walk.map((q) => q.date).sort()
+  const longestToken = Math.max(
+    1,
+    ...currentQuote.text.split(/\s+/).map((w) => Array.from(w).length)
+  )
 
   return (
     <div className={`museum ${sidebarOpen ? 'sidebar-open' : ''}`}>
@@ -283,7 +299,7 @@ function App() {
             >
               <div className="view-head">
                 <h2>Token Burn</h2>
-                <p>947.5M tokens consumed across all CLI tools</p>
+                <p>{formatTokens(ledgerTotal)} tokens consumed across all CLI tools</p>
               </div>
               <TokenFlowCanvas />
             </motion.div>
@@ -340,7 +356,10 @@ function App() {
                               {position + 1} / {walk.length}
                             </span>
                           </div>
-                          <blockquote className={`quote-text ${sizeClass(currentQuote.text)}`}>
+                          <blockquote
+                            className={`quote-text ${sizeClass(currentQuote.text)}`}
+                            style={{ '--longest': longestToken } as CSSProperties}
+                          >
                             {currentQuote.text}
                           </blockquote>
                         </div>
@@ -443,6 +462,7 @@ function App() {
         {statsVisible && (
           <motion.section
             id="stats-panel"
+            ref={statsPanel}
             className="stats-panel"
             aria-label="Collection ledger"
             initial={{ opacity: 0 }}
@@ -453,7 +473,7 @@ function App() {
             <div className="stats-grid">
               <div className="stat-card total">
                 <div className="stat-label">TOTAL TOKENS</div>
-                <div className="stat-value">{formatTokens(tokenStats.totalTokens)}</div>
+                <div className="stat-value">{formatTokens(ledgerTotal)}</div>
               </div>
               <div className="stat-card sessions">
                 <div className="stat-label">SESSIONS LOGGED</div>
