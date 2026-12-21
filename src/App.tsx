@@ -360,15 +360,17 @@ function App() {
                             className={`quote-text ${sizeClass(currentQuote.text)}`}
                             style={{ '--longest': longestToken } as CSSProperties}
                           >
-                            {currentQuote.text.split(/(\s+)/).map((part, i) =>
-                              part === '' || /\s/.test(part) ? (
-                                part
-                              ) : (
-                                <span key={i} className="nobreak">
-                                  {part}
-                                </span>
-                              )
-                            )}
+                            <span className="quote-body">
+                              {currentQuote.text.split(/(\s+)/).map((part, i) =>
+                                part === '' || /\s/.test(part) ? (
+                                  part
+                                ) : (
+                                  <span key={i} className="nobreak">
+                                    {part}
+                                  </span>
+                                )
+                              )}
+                            </span>
                           </blockquote>
                         </div>
                       </div>
