@@ -97,6 +97,12 @@
   font-weight: 600;
 }
 
+.feature-toolbar button:focus-visible {
+  outline: none;
+  background: rgba(20, 19, 15, 0.08);
+  border-bottom-color: var(--ink);
+}
+
 /* Rooms strip */
 .rooms {
   position: relative;
