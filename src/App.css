@@ -280,6 +280,10 @@
   white-space: pre-wrap;
 }
 
+.quote-text .nobreak {
+  white-space: nowrap;
+}
+
 .quote-text.size-xl {
   font-size: min(clamp(40px, 8.6vw, 148px), var(--fit));
   line-height: 1.02;
