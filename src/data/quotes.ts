@@ -747,7 +747,7 @@ export const quotes: LegacyQuote[] = [
   {
     id: 'counting-2',
     text: 'Total: 947.5M tokens. But honestly the real number is probably higher.',
-    context: 'Token audit summary — conservative estimate',
+    context: 'Token audit summary — conservative estimate, angka per 7 Apr',
     source: 'Claude',
     date: '2026-04-07',
     tags: ['tokens', 'stats', 'audit', 'reality'],
@@ -818,7 +818,7 @@ export const quotes: LegacyQuote[] = [
   {
     id: 'witty-4',
     text: 'Equivalent to training GPT-3 3.4 times over.',
-    context: '947M tokens in perspective',
+    context: '947M tokens in perspective, angka per 7 Apr',
     source: 'Claude',
     date: '2026-04-07',
     tags: ['tokens', 'comparison', 'gpt3', 'scale'],

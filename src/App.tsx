@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { motion } from 'framer-motion'
 import {
@@ -58,6 +58,21 @@ function sizeClass(text: string): string {
   return 'size-s'
 }
 
+const NBSP = '\u00a0'
+
+function glueTokens(text: string): string[] {
+  const words = text.split(/[ \t\n]+/).filter(Boolean)
+  const out: string[] = []
+  let joinNext = false
+  for (const w of words) {
+    const attachBack = out.length > 0 && (joinNext || w.startsWith('/') || /^~?\$\d/.test(w))
+    if (attachBack) out[out.length - 1] += NBSP + w
+    else out.push(w)
+    joinNext = w === '+' || w === '='
+  }
+  return out
+}
+
 // Witty comparisons
 const wittyComparisons = tokenStats.wittyComparisons
 
@@ -96,6 +111,8 @@ function App() {
   const statsPanel = useRef<HTMLElement>(null)
   const [timeMachineOpen, setTimeMachineOpen] = useState(false)
   const contextButton = useRef<HTMLButtonElement>(null)
+  const screenRef = useRef<HTMLDivElement>(null)
+  const quoteRef = useRef<HTMLQuoteElement>(null)
 
   const rooms = useMemo(() => {
     const map = new Map<string, QuoteType[]>()
@@ -174,6 +191,47 @@ function App() {
     simulateFlow()
   }, [simulateFlow])
 
+  const fitQuote = useCallback(() => {
+    const screen = screenRef.current
+    const quote = quoteRef.current
+    if (!screen || !quote) return
+    quote.style.setProperty('--shrink', '1')
+    const mat = screen.parentElement
+    const frame = mat?.parentElement
+    const below =
+      (mat ? parseFloat(getComputedStyle(mat).paddingBottom) : 0) +
+      (frame ? parseFloat(getComputedStyle(frame).paddingBottom) : 0) +
+      16
+    const top = screen.getBoundingClientRect().top + window.scrollY
+    const minHeight = parseFloat(getComputedStyle(screen).minHeight) || 0
+    const room = Math.max(minHeight, window.innerHeight - top - below)
+    const fits = () => screen.getBoundingClientRect().height <= room + 0.5
+    if (fits()) return
+    let lo = 0.35
+    let hi = 1
+    for (let i = 0; i < 9; i++) {
+      const mid = (lo + hi) / 2
+      quote.style.setProperty('--shrink', String(mid))
+      if (fits()) lo = mid
+      else hi = mid
+    }
+    quote.style.setProperty('--shrink', String(lo))
+  }, [])
+
+  useLayoutEffect(() => {
+    if (view.current !== 'museum') return
+    fitQuote()
+    let cancelled = false
+    document.fonts?.ready.then(() => {
+      if (!cancelled) fitQuote()
+    })
+    window.addEventListener('resize', fitQuote)
+    return () => {
+      cancelled = true
+      window.removeEventListener('resize', fitQuote)
+    }
+  }, [fitQuote, currentQuote, view, room])
+
   useEffect(() => {
     if (!statsVisible) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -191,10 +249,8 @@ function App() {
     ? (ROOM_LABELS[activeRoom.source] ?? { name: `${activeRoom.source} Room`, text: '' })
     : null
   const dates = walk.map((q) => q.date).sort()
-  const longestToken = Math.max(
-    1,
-    ...currentQuote.text.split(/\s+/).map((w) => Array.from(w).length)
-  )
+  const quoteTokens = glueTokens(currentQuote.text)
+  const longestToken = Math.max(1, ...quoteTokens.map((w) => Array.from(w).length))
 
   return (
     <div className={`museum ${sidebarOpen ? 'sidebar-open' : ''}`}>
@@ -349,7 +405,7 @@ function App() {
                   <div className={`frame-wrap ${isRefreshing ? 'is-changing' : ''}`}>
                     <div className="frame">
                       <div className="mat">
-                        <div className="screen">
+                        <div className="screen" ref={screenRef}>
                           <div className="screen-bar">
                             <span>{sessionLabel(currentQuote.sessionRef)}</span>
                             <span>
@@ -357,19 +413,17 @@ function App() {
                             </span>
                           </div>
                           <blockquote
+                            ref={quoteRef}
                             className={`quote-text ${sizeClass(currentQuote.text)}`}
                             style={{ '--longest': longestToken } as CSSProperties}
                           >
                             <span className="quote-body">
-                              {currentQuote.text.split(/(\s+)/).map((part, i) =>
-                                part === '' || /\s/.test(part) ? (
-                                  part
-                                ) : (
-                                  <span key={i} className="nobreak">
-                                    {part}
-                                  </span>
-                                )
-                              )}
+                              {quoteTokens.map((part, i) => (
+                                <span key={i}>
+                                  {i > 0 && ' '}
+                                  <span className="nobreak">{part}</span>
+                                </span>
+                              ))}
                             </span>
                           </blockquote>
                         </div>
@@ -389,7 +443,7 @@ function App() {
                             <dd className="date-badge">{currentQuote.date}</dd>
                           </div>
                           <div>
-                            <dt>Est. tokens</dt>
+                            <dt>Token kutipan ini</dt>
                             <dd>{estimateTokens(currentQuote)}</dd>
                           </div>
                         </dl>

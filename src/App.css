@@ -291,18 +291,18 @@
 }
 
 .quote-text.size-xl {
-  font-size: min(clamp(40px, 8.6vw, 148px), var(--fit));
+  font-size: calc(min(clamp(40px, 8.6vw, 148px), var(--fit)) * var(--shrink, 1));
   line-height: 1.02;
 }
 .quote-text.size-l {
-  font-size: min(clamp(26px, 4.6vw, 78px), var(--fit));
+  font-size: calc(min(clamp(26px, 4.6vw, 78px), var(--fit)) * var(--shrink, 1));
 }
 .quote-text.size-m {
-  font-size: min(clamp(19px, 2.8vw, 42px), var(--fit));
+  font-size: calc(min(clamp(19px, 2.8vw, 42px), var(--fit)) * var(--shrink, 1));
   font-weight: 400;
 }
 .quote-text.size-s {
-  font-size: min(clamp(15px, 1.5vw, 22px), var(--fit));
+  font-size: calc(min(clamp(15px, 1.5vw, 22px), var(--fit)) * var(--shrink, 1));
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: 0;
