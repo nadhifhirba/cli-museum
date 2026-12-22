@@ -91,7 +91,7 @@ export function TimeMachineModal({ quote, isOpen, onClose, returnFocus }: TimeMa
             <div className="tm-header">
               <div className="tm-title">
                 <h3 id="tm-title">In context</h3>
-                <span className="tm-session-ref">{sessionLabel(quote.sessionRef)}</span>
+                <span className="tm-session-ref">{sessionLabel(quote.sessionRef, quote.date)}</span>
               </div>
               <button ref={closeButton} className="tm-close" onClick={onClose} aria-label="Close">
                 <X size={20} aria-hidden="true" />

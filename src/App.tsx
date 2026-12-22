@@ -109,6 +109,22 @@ function App() {
     [ledgerRows]
   )
   const statsPanel = useRef<HTMLElement>(null)
+  const toolbarRef = useRef<HTMLElement>(null)
+  const [toolbarMore, setToolbarMore] = useState(false)
+
+  useEffect(() => {
+    const nav = toolbarRef.current
+    if (!nav) return
+    const check = () => setToolbarMore(nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1)
+    check()
+    nav.addEventListener('scroll', check, { passive: true })
+    const observer = new ResizeObserver(check)
+    observer.observe(nav)
+    return () => {
+      nav.removeEventListener('scroll', check)
+      observer.disconnect()
+    }
+  }, [])
   const [timeMachineOpen, setTimeMachineOpen] = useState(false)
   const contextButton = useRef<HTMLButtonElement>(null)
   const screenRef = useRef<HTMLDivElement>(null)
@@ -191,11 +207,53 @@ function App() {
     simulateFlow()
   }, [simulateFlow])
 
+  const tallestRef = useRef<{ key: string; height: number }>({ key: '', height: 0 })
+
+  const measureTallest = useCallback(
+    (screen: HTMLDivElement) => {
+      const key = `${screen.clientWidth}|${walk.length}|${walk[0]?.id ?? ''}`
+      if (tallestRef.current.key === key) return tallestRef.current.height
+      const probe = screen.cloneNode(true) as HTMLDivElement
+      probe.setAttribute('aria-hidden', 'true')
+      probe.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:${screen.clientWidth}px;min-height:0;height:auto`
+      screen.parentElement?.appendChild(probe)
+      const block = probe.querySelector('blockquote') as HTMLElement | null
+      let tallest = 0
+      if (block) {
+        block.style.setProperty('--shrink', '1')
+        for (const q of walk) {
+          const parts = glueTokens(q.text)
+          block.className = `quote-text ${sizeClass(q.text)}`
+          block.style.setProperty(
+            '--longest',
+            String(Math.max(1, ...parts.map((w) => Array.from(w).length)))
+          )
+          const body = document.createElement('span')
+          body.className = 'quote-body'
+          parts.forEach((part, i) => {
+            if (i > 0) body.append(' ')
+            const span = document.createElement('span')
+            span.className = 'nobreak'
+            span.textContent = part
+            body.append(span)
+          })
+          block.replaceChildren(body)
+          tallest = Math.max(tallest, probe.getBoundingClientRect().height)
+        }
+      }
+      probe.remove()
+      tallestRef.current = { key, height: tallest }
+      return tallest
+    },
+    [walk]
+  )
+
   const fitQuote = useCallback(() => {
     const screen = screenRef.current
     const quote = quoteRef.current
     if (!screen || !quote) return
     quote.style.setProperty('--shrink', '1')
+    screen.style.minHeight = ''
     const mat = screen.parentElement
     const frame = mat?.parentElement
     const below =
@@ -204,7 +262,12 @@ function App() {
       16
     const top = screen.getBoundingClientRect().top + window.scrollY
     const minHeight = parseFloat(getComputedStyle(screen).minHeight) || 0
-    const room = Math.max(minHeight, window.innerHeight - top - below)
+    const available = window.innerHeight - top - below
+    let room = Math.max(minHeight, available)
+    if (window.matchMedia('(min-width: 761px)').matches) {
+      room = Math.max(260, Math.min(available, Math.max(minHeight, measureTallest(screen))))
+      screen.style.minHeight = `${room}px`
+    }
     const fits = () => screen.getBoundingClientRect().height <= room + 0.5
     if (fits()) return
     let lo = 0.35
@@ -216,7 +279,7 @@ function App() {
       else hi = mid
     }
     quote.style.setProperty('--shrink', String(lo))
-  }, [])
+  }, [measureTallest])
 
   useLayoutEffect(() => {
     if (view.current !== 'museum') return
@@ -264,51 +327,56 @@ function App() {
           <p className="exhibition">Permanent Collection, 2026</p>
         </div>
 
-        <nav className="feature-toolbar" aria-label="Galleries">
-          <button
-            className={view.current === 'museum' && !sidebarOpen && !statsVisible ? 'active' : ''}
-            onClick={() => navigateTo('museum')}
-            title="Museum View"
-          >
-            <Quote size={14} aria-hidden="true" />
-            <span>MUSEUM</span>
-          </button>
-          <button
-            className={sidebarOpen ? 'active' : ''}
-            onClick={() => setSidebarOpen(true)}
-            aria-pressed={sidebarOpen}
-            title="Live Capture (⌘K)"
-          >
-            <Radio size={14} aria-hidden="true" />
-            <span>LIVE</span>
-          </button>
-          <button
-            className={view.current === 'tokens' && !sidebarOpen ? 'active' : ''}
-            onClick={() => navigateTo('tokens')}
-            title="Token Flow"
-          >
-            <Activity size={14} aria-hidden="true" />
-            <span>FLOW</span>
-          </button>
-          <button
-            className={view.current === 'conversations' && !sidebarOpen ? 'active' : ''}
-            onClick={() => navigateTo('conversations')}
-            title="Conversations"
-          >
-            <MessageCircle size={14} aria-hidden="true" />
-            <span>THREADS</span>
-          </button>
-          <button
-            className={`stats-btn ${statsVisible && !sidebarOpen ? 'active' : ''}`}
-            onClick={() => setStatsVisible(!statsVisible)}
-            title="Collection ledger"
-            aria-expanded={statsVisible}
-            aria-controls="stats-panel"
-          >
-            <Cpu size={14} aria-hidden="true" />
-            <span>STATS</span>
-          </button>
-        </nav>
+        <div className="toolbar-wrap" data-more={toolbarMore ? 'true' : undefined}>
+          <nav className="feature-toolbar" aria-label="Galleries" ref={toolbarRef}>
+            <button
+              className={view.current === 'museum' && !sidebarOpen && !statsVisible ? 'active' : ''}
+              onClick={() => navigateTo('museum')}
+              title="Museum View"
+            >
+              <Quote size={14} aria-hidden="true" />
+              <span>MUSEUM</span>
+            </button>
+            <button
+              className={sidebarOpen ? 'active' : ''}
+              onClick={() => setSidebarOpen(true)}
+              aria-pressed={sidebarOpen}
+              title="Live Capture (⌘K)"
+            >
+              <Radio size={14} aria-hidden="true" />
+              <span>LIVE</span>
+            </button>
+            <button
+              className={view.current === 'tokens' && !sidebarOpen ? 'active' : ''}
+              onClick={() => navigateTo('tokens')}
+              title="Token Flow"
+            >
+              <Activity size={14} aria-hidden="true" />
+              <span>FLOW</span>
+            </button>
+            <button
+              className={view.current === 'conversations' && !sidebarOpen ? 'active' : ''}
+              onClick={() => navigateTo('conversations')}
+              title="Conversations"
+            >
+              <MessageCircle size={14} aria-hidden="true" />
+              <span>THREADS</span>
+            </button>
+            <button
+              className={`stats-btn ${statsVisible && !sidebarOpen ? 'active' : ''}`}
+              onClick={() => setStatsVisible(!statsVisible)}
+              title="Collection ledger"
+              aria-expanded={statsVisible}
+              aria-controls="stats-panel"
+            >
+              <Cpu size={14} aria-hidden="true" />
+              <span>STATS</span>
+            </button>
+          </nav>
+          <span className="toolbar-more" aria-hidden="true">
+            <ChevronRight size={14} />
+          </span>
+        </div>
       </header>
 
       <LiveCaptureSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
@@ -407,7 +475,7 @@ function App() {
                       <div className="mat">
                         <div className="screen" ref={screenRef}>
                           <div className="screen-bar">
-                            <span>{sessionLabel(currentQuote.sessionRef)}</span>
+                            <span>{sessionLabel(currentQuote.sessionRef, currentQuote.date)}</span>
                             <span>
                               {position + 1} / {walk.length}
                             </span>
@@ -443,7 +511,7 @@ function App() {
                             <dd className="date-badge">{currentQuote.date}</dd>
                           </div>
                           <div>
-                            <dt>Token kutipan ini</dt>
+                            <dt>Tokens in this quote</dt>
                             <dd>{estimateTokens(currentQuote)}</dd>
                           </div>
                         </dl>
