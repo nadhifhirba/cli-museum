@@ -303,7 +303,7 @@
   align-items: center;
   margin: 0;
   --pad: clamp(20px, 3.4vw, 56px);
-  --fit: calc((100cqi - 2 * var(--pad)) / (var(--longest, 1) * 0.62));
+  --fit: calc((100cqi - 2 * var(--pad)) / (var(--longest, 1) * var(--quote-advance, 0.72)));
   padding: var(--pad);
   font-family: var(--quote);
   font-weight: 600;

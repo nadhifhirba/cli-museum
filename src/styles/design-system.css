@@ -10,7 +10,9 @@
   --screen-dim: #a49f90;
   --serif: 'Libre Caslon Condensed Variable', 'Times New Roman', serif;
   --mono: 'Sometype Mono', ui-monospace, 'SF Mono', Consolas, monospace;
-  --quote: 'Geist Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+  --quote: 'Martian Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+  /* Martian Mono advance is 0.7em; with the quote's -0.02em tracking a glyph is 0.68em, plus 0.04em headroom */
+  --quote-advance: 0.72;
   --focus: #14130f;
 }
 
